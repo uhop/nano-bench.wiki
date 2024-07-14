@@ -71,7 +71,7 @@ the difference.
 Sometimes it is necessary to run a benchmark suite in a continuous manner watching memory consumption
 and the changes in the performance of the code. It can be very important for code used in
 long running servers. It is a way to detect subtle memory leaks and possible performance
-regressions over time, e.g., due to caching issues.
+regressions over time, e.g., due to caching issues or the garbage collection.
 
 This package provides the `nano-watch` utility to continuously run and monitor a benchmarked code.
 The utility uses online algorithms, which continuously update the common statistics over time.
