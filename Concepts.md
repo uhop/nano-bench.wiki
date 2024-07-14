@@ -6,7 +6,7 @@ benchmark a short fast code running in a tight loop, so it was important to meas
 the benchmark itself.
 
 Some benchmark suites package the code in a function, but calling a function can be more
-expensive than the code itself. To avoid measuring various wrappers `nano-bench` uses
+expensive than the code itself. To avoid measuring various wrappers `nano-benchmark` uses
 the following approach:
 
 * Measured functions are located in a separate module so it can include

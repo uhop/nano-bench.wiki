@@ -1,4 +1,4 @@
-`nano-bench` provides command-line utilities for benchmarking code and related statistical modules.
+`nano-benchmark` provides command-line utilities for benchmarking code and related statistical modules.
 
 Two utilities are available:
 
