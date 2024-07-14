@@ -107,6 +107,6 @@ the significance matrix is printed:
 * `#` &mdash; the 1-based index of the function.
 * `name` &mdash; the name of the function.
 
-The `N` by `N` matrix, where `N` is the number of functions, which shows what functions are significantly
+The `N` by `N` matrix, where `N` is the number of functions, shows what functions are significantly
 different from each other highlighting the differences.
 
