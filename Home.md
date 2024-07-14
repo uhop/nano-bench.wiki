@@ -1,4 +1,5 @@
 `nano-benchmark` provides command-line utilities for benchmarking code and related statistical modules.
+[Node](https://nodejs.org), [Deno](https://deno.land/) and [Bun](https://bun.sh/) are supported.
 
 Two utilities are available:
 
