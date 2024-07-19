@@ -11,7 +11,8 @@ Usage: nano-bench [options] <file>
 Small utility to benchmark and compare code.
 
 Arguments:
-  file                               File to benchmark
+  file                               File to benchmark.
+                                     If "self", returns its file name to stdout and exits.
 
 Options:
   -V, --version                      output the version number
@@ -110,3 +111,18 @@ the significance matrix is printed:
 The `N` by `N` matrix, where `N` is the number of functions, shows what functions are significantly
 different from each other highlighting the differences.
 
+# Deno, Bun, etc.
+
+If you want to run the utility in Deno, Bun, etc. you can specify `self` as the `file` argument.
+In this case the utility will print out its file name to `stdout` and exit. It allows running
+the utility with alternative JavaScript interpreters.
+
+Examples with `bash`:
+
+```bash
+$ npx nano-bench benchmark.js
+$ bun `npx nano-bench self` benchmark.js
+$ deno run --allow-read --allow-hrtime `npx nano-bench self` benchmark.js
+$ deno run -A `npx nano-bench self` benchmark.js
+$ node `npx nano-bench self` benchmark.js
+```

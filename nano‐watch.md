@@ -89,3 +89,19 @@ is shown:
 The periodic updates are provided only if the output is a [TTY](https://nodejs.org/api/tty.html) device.
 If the output is redirected to a file only the final table is printed. When using a file, it is
 advised to use `--iterations` to limit the number of iterations.
+
+# Deno, Bun, etc.
+
+If you want to run the utility in Deno, Bun, etc. you can specify `self` as the `file` argument.
+In this case the utility will print out its file name to `stdout` and exit. It allows running
+the utility with alternative JavaScript interpreters.
+
+Examples with `bash`:
+
+```bash
+$ npx nano-watch benchmark.js concat
+$ bun `npx nano-watch self` benchmark.js concat
+$ deno run --allow-read --allow-hrtime `npx nano-watch self` benchmark.js concat
+$ deno run -A `npx nano-watch self` benchmark.js concat
+$ node `npx nano-watch self` benchmark.js concat
+```
