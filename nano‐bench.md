@@ -12,7 +12,7 @@ Small utility to benchmark and compare code.
 
 Arguments:
   file                               File to benchmark.
-                                     If "self", returns its file name to stdout and exits.
+                                     If "self", returns its file name to stdout and exits
 
 Options:
   -V, --version                      output the version number
@@ -24,6 +24,7 @@ Options:
   -s, --samples <samples>            number of samples (default: 100)
   -p, --parallel                     take samples in parallel asynchronously
   -b, --bootstrap <bootstrap>        number of bootstrap samples (default: 1000)
+  --self                             print the file name to stdout and exit
   -h, --help                         display help for command
 ```
 
@@ -46,6 +47,8 @@ Explanation of the options:
 * `--parallel` &mdash; if specified the measurement will be done in parallel. Defaults to `false`.
   * This can be useful for benchmarking asynchronous code.
 * `--export` &mdash; the name of the export to use. Defaults to `default`.
+* `--self` &mdash; if specified the utility will print its file name to `stdout` and exit.
+  * It is used to run the utility in other interpreters or in Deno, Bun, etc.
 
 # File format
 
@@ -113,7 +116,8 @@ different from each other highlighting the differences.
 
 # Deno, Bun, etc.
 
-If you want to run the utility in Deno, Bun, etc. you can specify `self` as the `file` argument.
+If you want to run the utility in Deno, Bun, etc. you can specify `self` as the `file` argument
+or the `--self` option.
 In this case the utility will print out its file name to `stdout` and exit. It allows running
 the utility with alternative JavaScript interpreters.
 
@@ -121,8 +125,8 @@ Examples with `bash`:
 
 ```bash
 $ npx nano-bench benchmark.js
-$ bun `npx nano-bench self` benchmark.js
-$ deno run --allow-read --allow-hrtime `npx nano-bench self` benchmark.js
-$ deno run -A `npx nano-bench self` benchmark.js
-$ node `npx nano-bench self` benchmark.js
+$ bun `npx nano-bench --self` benchmark.js
+$ deno run --allow-read --allow-hrtime `npx nano-bench --self` benchmark.js
+$ deno run -A `npx nano-bench --self` benchmark.js
+$ node `npx nano-bench --self` benchmark.js
 ```

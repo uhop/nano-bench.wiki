@@ -12,6 +12,7 @@ Small utility to continuously benchmark code.
 
 Arguments:
   file                       File to benchmark
+                             If "self", returns its file name to stdout and exits
   method                     Method name to benchmark
 
 Options:
@@ -19,6 +20,7 @@ Options:
   -m, --ms <ms>              milliseconds per iteration (default: 500)
   -i, --iterations <number>  number of iterations (default: Infinity)
   -e, --export <name>        name of the export in the file (default: "default")
+  --self                     print the file name and exit
   -h, --help                 display help for command
 ```
 
@@ -29,6 +31,8 @@ Explanation of the options:
   * After every iteration the table is updated.
   * The iterations can be stopped with <kbd>Ctrl</kbd> + <kbd>C</kbd>.
 * `--export` &mdash; the name of the export to use. Defaults to `default`.
+* `--self` &mdash; if specified the utility will print its file name to `stdout` and exit.
+  * It is used to run the utility in other interpreters or in Deno, Bun, etc.
 
 Note that the utility support an optional parameter: `method`. It assumes that the exported
 value is an object compatible with [nano-bench](./nano‐bench) and we want to run
@@ -92,7 +96,8 @@ advised to use `--iterations` to limit the number of iterations.
 
 # Deno, Bun, etc.
 
-If you want to run the utility in Deno, Bun, etc. you can specify `self` as the `file` argument.
+If you want to run the utility in Deno, Bun, etc. you can specify `self` as the `file` argument
+or use the `--self` option.
 In this case the utility will print out its file name to `stdout` and exit. It allows running
 the utility with alternative JavaScript interpreters.
 
@@ -100,8 +105,8 @@ Examples with `bash`:
 
 ```bash
 $ npx nano-watch benchmark.js concat
-$ bun `npx nano-watch self` benchmark.js concat
-$ deno run --allow-read --allow-hrtime `npx nano-watch self` benchmark.js concat
-$ deno run -A `npx nano-watch self` benchmark.js concat
-$ node `npx nano-watch self` benchmark.js concat
+$ bun `npx nano-watch --self` benchmark.js concat
+$ deno run --allow-read --allow-hrtime `npx nano-watch --self` benchmark.js concat
+$ deno run -A `npx nano-watch --self` benchmark.js concat
+$ node `npx nano-watch --self` benchmark.js concat
 ```

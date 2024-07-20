@@ -12,7 +12,8 @@ It is advisable to familiarize yourself with the underlying [concepts](./Concept
 
 # Deno, Bun, etc.
 
-If you want to run the utilities in Deno, Bun, etc. you can specify `self` as the `file` argument.
+If you want to run the utilities in Deno, Bun, etc. you can specify `self` as the `file` argument
+or use the `--self` option.
 In this case the utility will print out its file name to `stdout` and exit. It allows running
 the utility with alternative JavaScript interpreters.
 
@@ -20,8 +21,8 @@ Examples with `bash`:
 
 ```bash
 $ npx nano-bench benchmark.js
-$ bun `npx nano-bench self` benchmark.js
-$ deno run --allow-read --allow-hrtime `npx nano-bench self` benchmark.js
-$ deno run -A `npx nano-bench self` benchmark.js
-$ node `npx nano-bench self` benchmark.js
+$ bun `npx nano-bench --self` benchmark.js
+$ deno run --allow-read --allow-hrtime `npx nano-bench --self` benchmark.js
+$ deno run -A `npx nano-bench --self` benchmark.js
+$ node `npx nano-bench --self` benchmark.js
 ```
