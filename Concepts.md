@@ -7,9 +7,9 @@ benchmark overhead.
 Some benchmark suites wrap the code in a function, but the function call itself can be more
 expensive than the code being measured. To avoid this, `nano-benchmark` uses a different approach:
 
-* Measured functions live in a separate module, which can include initialization code
+- Measured functions live in a separate module, which can include initialization code
   that should not be measured.
-* Each function takes an iteration count as a parameter, so the call overhead and any
+- Each function takes an iteration count as a parameter, so the call overhead and any
   setup are amortized over many iterations.
 
 So the measured function looks like this:
@@ -29,9 +29,15 @@ And the measured module looks like this:
 // imports and an optional initialization code
 
 export default {
-  fn1: n => { /* the code similar to above */ },
-  fn2: n => { /* the code similar to above */ },
-  fn3: n => { /* the code similar to above */ }
+  fn1: n => {
+    /* the code similar to above */
+  },
+  fn2: n => {
+    /* the code similar to above */
+  },
+  fn3: n => {
+    /* the code similar to above */
+  }
 };
 ```
 
@@ -42,7 +48,7 @@ export default {
 Many benchmark suites assume the data is normally distributed.
 This assumption is usually wrong, especially for timing data.
 
-This package uses nonparametric statistics to process the data. For example, [bootstrapping](https://en.wikipedia.org/wiki/Bootstrapping_(statistics)) is used to estimate the confidence interval and the median.
+This package uses nonparametric statistics to process the data. For example, [bootstrapping](<https://en.wikipedia.org/wiki/Bootstrapping_(statistics)>) is used to estimate the confidence interval and the median.
 
 ## Median vs. mean
 

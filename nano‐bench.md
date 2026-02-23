@@ -31,20 +31,20 @@ Options:
 
 Explanation of the options:
 
-* `--samples` &mdash; how many measurements should be taken. Defaults to `100`.
-* `--bootstrap` &mdash; how many bootstrap resamples to take. Usually larger than `--samples`. Defaults to `1000`.
-* Iterations per sample:
-  * `--ms` &mdash; how long each measurement should take in milliseconds. Defaults to `50`.
-    * The utility does trial runs to find the iteration count that exceeds this time.
-    * Note: with 100 samples at 50ms each, the total measurement takes at least 5 seconds.
-    * `--min-iterations` &mdash; minimum iterations per sample. Defaults to `1`.
-      * Ensures each sample runs at least this many iterations.
-  * `--iterations` &mdash; fixed iteration count per sample, overriding `--ms` (skips calibration).
-* `--alpha` &mdash; the significance level, which defines the confidence interval.
+- `--samples` &mdash; how many measurements should be taken. Defaults to `100`.
+- `--bootstrap` &mdash; how many bootstrap resamples to take. Usually larger than `--samples`. Defaults to `1000`.
+- Iterations per sample:
+  - `--ms` &mdash; how long each measurement should take in milliseconds. Defaults to `50`.
+    - The utility does trial runs to find the iteration count that exceeds this time.
+    - Note: with 100 samples at 50ms each, the total measurement takes at least 5 seconds.
+    - `--min-iterations` &mdash; minimum iterations per sample. Defaults to `1`.
+      - Ensures each sample runs at least this many iterations.
+  - `--iterations` &mdash; fixed iteration count per sample, overriding `--ms` (skips calibration).
+- `--alpha` &mdash; the significance level, which defines the confidence interval.
   Defaults to `0.05`, which means 95% confidence interval.
-* `--parallel` &mdash; collect samples in parallel. Useful for benchmarking asynchronous code.
-* `--export` &mdash; the name of the export to use. Defaults to `default`.
-* `--self` &mdash; print the script path to `stdout` and exit (for running with Deno, Bun, etc.).
+- `--parallel` &mdash; collect samples in parallel. Useful for benchmarking asynchronous code.
+- `--export` &mdash; the name of the export to use. Defaults to `default`.
+- `--self` &mdash; print the script path to `stdout` and exit (for running with Deno, Bun, etc.).
 
 # File format
 
@@ -95,17 +95,17 @@ Example:
 
 The main table shows the results of the measurement and the confidence intervals:
 
-* `name` &mdash; the name of the function.
-* `median` &mdash; the median time in milliseconds.
-* `+` and `-` &mdash; the confidence interval in milliseconds.
-* `op/s` &mdash; the number of operations per second as an alternative representation of `median`.
-* `batch` &mdash; the number of iterations per sample.
+- `name` &mdash; the name of the function.
+- `median` &mdash; the median time in milliseconds.
+- `+` and `-` &mdash; the confidence interval in milliseconds.
+- `op/s` &mdash; the number of operations per second as an alternative representation of `median`.
+- `batch` &mdash; the number of iterations per sample.
 
 If the difference between measured functions is statistically significant then
 the significance matrix is printed:
 
-* `#` &mdash; the 1-based index of the function.
-* `name` &mdash; the name of the function.
+- `#` &mdash; the 1-based index of the function.
+- `name` &mdash; the name of the function.
 
 The `N` by `N` matrix, where `N` is the number of functions, shows what functions are significantly
 different from each other highlighting the differences.

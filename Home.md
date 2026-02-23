@@ -4,9 +4,9 @@ with nonparametric statistics and significance testing.
 
 Two utilities are available:
 
-* [nano-watch](./nano‐watch) &mdash; continuously benchmarks a single function,
+- [nano-watch](./nano‐watch) &mdash; continuously benchmarks a single function,
   showing live statistics and memory usage.
-* [nano-bench](./nano‐bench) &mdash; benchmarks and compares multiple functions,
+- [nano-bench](./nano‐bench) &mdash; benchmarks and compares multiple functions,
   calculating confidence intervals and statistical significance.
 
 It is advisable to familiarize yourself with the underlying [concepts](./Concepts) first.

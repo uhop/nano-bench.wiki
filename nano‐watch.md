@@ -26,12 +26,12 @@ Options:
 
 Explanation of the options:
 
-* `--ms` &mdash; how long should every measurement take in milliseconds. Defaults to `500`.
-* `--iterations` &mdash; how many samples should be taken. Defaults to `Infinity`.
-  * After every iteration the table is updated.
-  * The iterations can be stopped with <kbd>Ctrl</kbd> + <kbd>C</kbd>.
-* `--export` &mdash; the name of the export to use. Defaults to `default`.
-* `--self` &mdash; print the script path to `stdout` and exit (for running with Deno, Bun, etc.).
+- `--ms` &mdash; how long should every measurement take in milliseconds. Defaults to `500`.
+- `--iterations` &mdash; how many samples should be taken. Defaults to `Infinity`.
+  - After every iteration the table is updated.
+  - The iterations can be stopped with <kbd>Ctrl</kbd> + <kbd>C</kbd>.
+- `--export` &mdash; the name of the export to use. Defaults to `default`.
+- `--self` &mdash; print the script path to `stdout` and exit (for running with Deno, Bun, etc.).
 
 The optional `method` argument selects a single function from an object export
 compatible with [nano-bench](./nano‐bench). See [nano-bench's file format](./nano‐bench#file-format) for details.
@@ -64,21 +64,21 @@ Example:
 First, the utility calibrates the function to determine the batch size (how many
 iterations per call). Then it runs the benchmark and displays:
 
-* `#` &mdash; the iteration number.
-* `time` &mdash; the time in milliseconds of the last iteration.
-* Running statistics:
-  * `mean` &mdash; the [mean](https://en.wikipedia.org/wiki/Mean) value.
-  * `stdDev` &mdash; the [standard deviation](https://en.wikipedia.org/wiki/Standard_deviation).
-  * `median` &mdash; the [median](https://en.wikipedia.org/wiki/Median) value.
-  * `skewness` &mdash; the [skewness](https://en.wikipedia.org/wiki/Skewness).
-  * `kurtosis` &mdash; the [kurtosis](https://en.wikipedia.org/wiki/Kurtosis).
-    * The [excess kurtosis](https://en.wikipedia.org/wiki/Kurtosis#Excess_kurtosis) is used.
-* `op/s` &mdash; the number of operations per second as an alternative representation of time values
+- `#` &mdash; the iteration number.
+- `time` &mdash; the time in milliseconds of the last iteration.
+- Running statistics:
+  - `mean` &mdash; the [mean](https://en.wikipedia.org/wiki/Mean) value.
+  - `stdDev` &mdash; the [standard deviation](https://en.wikipedia.org/wiki/Standard_deviation).
+  - `median` &mdash; the [median](https://en.wikipedia.org/wiki/Median) value.
+  - `skewness` &mdash; the [skewness](https://en.wikipedia.org/wiki/Skewness).
+  - `kurtosis` &mdash; the [kurtosis](https://en.wikipedia.org/wiki/Kurtosis).
+    - The [excess kurtosis](https://en.wikipedia.org/wiki/Kurtosis#Excess_kurtosis) is used.
+- `op/s` &mdash; the number of operations per second as an alternative representation of time values
   (`time`, `mean`, `median`).
-* Memory-related data obtained with [process.memoryUsage()](https://nodejs.org/api/process.html#processmemoryusage):
-  * Used memory in bytes (`heapUsed`).
-  * Total memory in bytes (`heapTotal`).
-  * Resident set size in bytes (`rss`) &mdash; total physical memory used by the process.
+- Memory-related data obtained with [process.memoryUsage()](https://nodejs.org/api/process.html#processmemoryusage):
+  - Used memory in bytes (`heapUsed`).
+  - Total memory in bytes (`heapTotal`).
+  - Resident set size in bytes (`rss`) &mdash; total physical memory used by the process.
 
 Live updates require a [TTY](https://nodejs.org/api/tty.html) output.
 If redirected to a file, only the final table is printed; use `--iterations` to limit the run.
