@@ -1,4 +1,5 @@
-`nano-bench` is a small utility to benchmark code.
+`nano-bench` benchmarks and compares multiple functions with bootstrap confidence intervals
+and significance testing.
 
 # Usage
 
@@ -31,29 +32,24 @@ Options:
 Explanation of the options:
 
 * `--samples` &mdash; how many measurements should be taken. Defaults to `100`.
-* `--bootstrap` &mdash; how many bootstrap samples should be taken. Usually ths number is larger than `--samples`. Defaults to `1000`.
+* `--bootstrap` &mdash; how many bootstrap resamples to take. Usually larger than `--samples`. Defaults to `1000`.
 * Iterations per sample:
-  * `--ms` &mdash; how long should the measurement take in milliseconds. Defaults to `50`.
-    * If specified the utility does trial runs to detect how many iterations should be taken per sample
-      to exceed the specified time in milliseconds.
-    * Don't forget that if 100 samples are required and each sample takes at least 50ms then
-      the measurement will take at least `50 * 100 = 5000` milliseconds.
-    * `--min-iterations` &mdash; the minimum number of iterations per sample. Defaults to `1`.
-      * It is used to make sure that the measurement will take at least `--min-iterations` iterations.
-  * `--iterations` &mdash; if specified it overrides `--ms` option. It is a way to specify the number of
-    iterations that should be taken per sample without the calibration.
+  * `--ms` &mdash; how long each measurement should take in milliseconds. Defaults to `50`.
+    * The utility does trial runs to find the iteration count that exceeds this time.
+    * Note: with 100 samples at 50ms each, the total measurement takes at least 5 seconds.
+    * `--min-iterations` &mdash; minimum iterations per sample. Defaults to `1`.
+      * Ensures each sample runs at least this many iterations.
+  * `--iterations` &mdash; fixed iteration count per sample, overriding `--ms` (skips calibration).
 * `--alpha` &mdash; the significance level, which defines the confidence interval.
   Defaults to `0.05`, which means 95% confidence interval.
-* `--parallel` &mdash; if specified the measurement will be done in parallel. Defaults to `false`.
-  * This can be useful for benchmarking asynchronous code.
+* `--parallel` &mdash; collect samples in parallel. Useful for benchmarking asynchronous code.
 * `--export` &mdash; the name of the export to use. Defaults to `default`.
-* `--self` &mdash; if specified the utility will print its file name to `stdout` and exit.
-  * It is used to run the utility in other interpreters or in Deno, Bun, etc.
+* `--self` &mdash; print the script path to `stdout` and exit (for running with Deno, Bun, etc.).
 
 # File format
 
-The file should contain an object with functional properties that should be benchmarked and compared.
-Usually this object is exported as the default or it can be a named export (see `--export` option above).
+The file should export an object whose properties are the functions to benchmark and compare.
+By default the `default` export is used; use `--export` to select a named export.
 
 Each function should take a single argument that is the number of iterations to be performed
 (see [Concepts](./Concepts.md) for details).
@@ -116,12 +112,7 @@ different from each other highlighting the differences.
 
 # Deno, Bun, etc.
 
-If you want to run the utility in Deno, Bun, etc. you can specify `self` as the `file` argument
-or the `--self` option.
-In this case the utility will print out its file name to `stdout` and exit. It allows running
-the utility with alternative JavaScript interpreters.
-
-Examples with `bash`:
+Use `--self` to get the script path for running with alternative interpreters:
 
 ```bash
 $ npx nano-bench benchmark.js

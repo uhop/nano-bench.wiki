@@ -1,4 +1,4 @@
-`nano-watch` is a small utility to continuously run and monitor a benchmarked code.
+`nano-watch` continuously benchmarks a single function, showing live statistics and memory usage.
 
 # Usage
 
@@ -31,21 +31,16 @@ Explanation of the options:
   * After every iteration the table is updated.
   * The iterations can be stopped with <kbd>Ctrl</kbd> + <kbd>C</kbd>.
 * `--export` &mdash; the name of the export to use. Defaults to `default`.
-* `--self` &mdash; if specified the utility will print its file name to `stdout` and exit.
-  * It is used to run the utility in other interpreters or in Deno, Bun, etc.
+* `--self` &mdash; print the script path to `stdout` and exit (for running with Deno, Bun, etc.).
 
-Note that the utility support an optional parameter: `method`. It assumes that the exported
-value is an object compatible with [nano-bench](./nano‐bench) and we want to run
-a single function out of it.
-
-See [nano-bench's file format](./nano‐bench#file-format) for details.
+The optional `method` argument selects a single function from an object export
+compatible with [nano-bench](./nano‐bench). See [nano-bench's file format](./nano‐bench#file-format) for details.
 
 # File format
 
-`nano-watch` expects a file in the same format as [nano-bench](./nano‐bench) does.
+`nano-watch` accepts the same file format as [nano-bench](./nano‐bench).
 
-If `method` is not specified it is assumed that the export is a single function that should
-be benchmarked. Example:
+If `method` is not specified, the export itself must be a function. Example:
 
 ```js
 export default n => {
@@ -59,18 +54,15 @@ export default n => {
 
 # Output
 
-The utility prints the table to the console. The table is updated after every measurement,
-which takes at least `--ms` milliseconds.
+The utility prints a table to the console, updated after every measurement
+(each taking at least `--ms` milliseconds).
 
 Example:
 
 ![nano-watch](https://github.com/uhop/nano-bench/wiki/images/nano-watch-sample.png)
 
-First, the utility calibrates the measured function to find out how many times to call it.
-That number is called a "batch size".
-
-Then the utility runs the benchmark and prints the result in the table. The following data
-is shown:
+First, the utility calibrates the function to determine the batch size (how many
+iterations per call). Then it runs the benchmark and displays:
 
 * `#` &mdash; the iteration number.
 * `time` &mdash; the time in milliseconds of the last iteration.
@@ -86,22 +78,14 @@ is shown:
 * Memory-related data obtained with [process.memoryUsage()](https://nodejs.org/api/process.html#processmemoryusage):
   * Used memory in bytes (`heapUsed`).
   * Total memory in bytes (`heapTotal`).
-  * Resident set size in bytes (`rss`).
-    * The amount of space occupied in the main memory device (that is a subset of the total
-      allocated memory) for the process, including all C++ and JavaScript objects and code.
+  * Resident set size in bytes (`rss`) &mdash; total physical memory used by the process.
 
-The periodic updates are provided only if the output is a [TTY](https://nodejs.org/api/tty.html) device.
-If the output is redirected to a file only the final table is printed. When using a file, it is
-advised to use `--iterations` to limit the number of iterations.
+Live updates require a [TTY](https://nodejs.org/api/tty.html) output.
+If redirected to a file, only the final table is printed; use `--iterations` to limit the run.
 
 # Deno, Bun, etc.
 
-If you want to run the utility in Deno, Bun, etc. you can specify `self` as the `file` argument
-or use the `--self` option.
-In this case the utility will print out its file name to `stdout` and exit. It allows running
-the utility with alternative JavaScript interpreters.
-
-Examples with `bash`:
+Use `--self` to get the script path for running with alternative interpreters:
 
 ```bash
 $ npx nano-watch benchmark.js concat
