@@ -87,7 +87,7 @@ the `--ms` option.
 
 # Output
 
-The utility outputs the effective options: confidence interval, number of samples, number of bootstrap samples, etc.
+The utility shows the effective options, then the results table.
 
 Example:
 

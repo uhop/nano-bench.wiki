@@ -9,7 +9,7 @@ Two utilities are available:
 - [nano-bench](./nano‐bench) &mdash; benchmarks and compares multiple functions,
   calculating confidence intervals and statistical significance.
 
-It is advisable to familiarize yourself with the underlying [concepts](./Concepts) first.
+Read the [concepts](./Concepts) page first for background on the approach.
 
 # Deno, Bun, etc.
 

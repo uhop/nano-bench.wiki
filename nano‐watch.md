@@ -26,7 +26,7 @@ Options:
 
 Explanation of the options:
 
-- `--ms` &mdash; how long should every measurement take in milliseconds. Defaults to `500`.
+- `--ms` &mdash; how long each measurement should take in milliseconds. Defaults to `500`.
 - `--iterations` &mdash; how many samples should be taken. Defaults to `Infinity`.
   - After every iteration the table is updated.
   - The iterations can be stopped with <kbd>Ctrl</kbd> + <kbd>C</kbd>.
