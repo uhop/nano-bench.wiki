@@ -2,45 +2,41 @@
 
 # Usage
 
-It supports the following options:
-
 ```txt
 $ npx nano-watch --help
 Usage: nano-watch [options] <file> [method]
 
-Small utility to continuously benchmark code.
+Continuously benchmark code.
 
 Arguments:
-  file                       File to benchmark
-                             If "self", returns its file name to stdout and exits
+  file                       File to benchmark.
+                             If "self", prints its file name to stdout and exits
   method                     Method name to benchmark
 
 Options:
   -V, --version              output the version number
-  -m, --ms <ms>              milliseconds per iteration (default: 500)
+  -m, --ms <ms>              measurement time in milliseconds (default: 500)
   -i, --iterations <number>  number of iterations (default: Infinity)
-  -e, --export <name>        name of the export in the file (default: "default")
-  --self                     print the file name and exit
+  -e, --export <name>        name of the export (default: "default")
+  --self                     print the file name to stdout and exit
   -h, --help                 display help for command
 ```
 
-Explanation of the options:
+- `--ms` &mdash; measurement time in milliseconds. Default: `500`.
+- `--iterations` &mdash; number of samples. Default: `Infinity`.
+  - The table updates after each iteration.
+  - Stop with <kbd>Ctrl</kbd> + <kbd>C</kbd>.
+- `--export` &mdash; name of the export to use. Default: `default`.
+- `--self` &mdash; print the script path and exit (for Deno, Bun, etc.).
 
-- `--ms` &mdash; how long each measurement should take in milliseconds. Defaults to `500`.
-- `--iterations` &mdash; how many samples should be taken. Defaults to `Infinity`.
-  - After every iteration the table is updated.
-  - The iterations can be stopped with <kbd>Ctrl</kbd> + <kbd>C</kbd>.
-- `--export` &mdash; the name of the export to use. Defaults to `default`.
-- `--self` &mdash; print the script path to `stdout` and exit (for running with Deno, Bun, etc.).
-
-The optional `method` argument selects a single function from an object export
-compatible with [nano-bench](./nano‐bench). See [nano-bench's file format](./nano‐bench#file-format) for details.
+The optional `method` argument selects a function from an object export
+(see [nano-bench file format](./nano‐bench#file-format)).
 
 # File format
 
 `nano-watch` accepts the same file format as [nano-bench](./nano‐bench).
 
-If `method` is not specified, the export itself must be a function. Example:
+Without `method`, the export must be a function:
 
 ```js
 export default n => {
@@ -54,15 +50,13 @@ export default n => {
 
 # Output
 
-The utility prints a table to the console, updated after every measurement
-(each taking at least `--ms` milliseconds).
+Prints a live-updating table, refreshed after each measurement (≥ `--ms` milliseconds).
 
 Example:
 
 ![nano-watch](https://github.com/uhop/nano-bench/wiki/images/nano-watch-sample.png)
 
-First, the utility calibrates the function to determine the batch size (how many
-iterations per call). Then it runs the benchmark and displays:
+After calibrating the batch size (iterations per call), it displays:
 
 - `#` &mdash; the iteration number.
 - `time` &mdash; the time in milliseconds of the last iteration.

@@ -3,13 +3,11 @@ and significance testing.
 
 # Usage
 
-It supports the following options:
-
 ```txt
 $ npx nano-bench --help
 Usage: nano-bench [options] <file>
 
-Small utility to benchmark and compare code.
+Benchmark and compare code.
 
 Arguments:
   file                               File to benchmark.
@@ -20,39 +18,34 @@ Options:
   -m, --ms <ms>                      measurement time in milliseconds (default: 50)
   -i, --iterations <iterations>      measurement iterations (overrides --ms)
   --min-iterations <min-iterations>  minimum number of iterations (default: 1)
-  -e, --export <name>                name of the export in the file (default: "default")
+  -e, --export <name>                name of the export (default: "default")
   -a, --alpha <alpha>                significance level (default: 0.05)
   -s, --samples <samples>            number of samples (default: 100)
-  -p, --parallel                     take samples in parallel asynchronously
+  -p, --parallel                     collect samples in parallel
   -b, --bootstrap <bootstrap>        number of bootstrap samples (default: 1000)
   --self                             print the file name to stdout and exit
   -h, --help                         display help for command
 ```
 
-Explanation of the options:
-
-- `--samples` &mdash; how many measurements should be taken. Defaults to `100`.
-- `--bootstrap` &mdash; how many bootstrap resamples to take. Usually larger than `--samples`. Defaults to `1000`.
+- `--samples` &mdash; number of measurements. Default: `100`.
+- `--bootstrap` &mdash; bootstrap resamples (usually larger than `--samples`). Default: `1000`.
 - Iterations per sample:
-  - `--ms` &mdash; how long each measurement should take in milliseconds. Defaults to `50`.
-    - The utility does trial runs to find the iteration count that exceeds this time.
-    - Note: with 100 samples at 50ms each, the total measurement takes at least 5 seconds.
-    - `--min-iterations` &mdash; minimum iterations per sample. Defaults to `1`.
-      - Ensures each sample runs at least this many iterations.
-  - `--iterations` &mdash; fixed iteration count per sample, overriding `--ms` (skips calibration).
-- `--alpha` &mdash; the significance level, which defines the confidence interval.
-  Defaults to `0.05`, which means 95% confidence interval.
-- `--parallel` &mdash; collect samples in parallel. Useful for benchmarking asynchronous code.
-- `--export` &mdash; the name of the export to use. Defaults to `default`.
-- `--self` &mdash; print the script path to `stdout` and exit (for running with Deno, Bun, etc.).
+  - `--ms` &mdash; measurement time in milliseconds. Default: `50`.
+    - The tool runs trials to find an iteration count exceeding this time.
+    - Note: 100 samples at 50ms each takes at least 5 seconds.
+    - `--min-iterations` &mdash; minimum iterations per sample. Default: `1`.
+  - `--iterations` &mdash; fixed iteration count, overriding `--ms` (skips calibration).
+- `--alpha` &mdash; significance level for the confidence interval. Default: `0.05` (95% CI).
+- `--parallel` &mdash; collect samples in parallel. Useful for async benchmarks.
+- `--export` &mdash; name of the export to use. Default: `default`.
+- `--self` &mdash; print the script path and exit (for Deno, Bun, etc.).
 
 # File format
 
-The file should export an object whose properties are the functions to benchmark and compare.
+The file exports an object of functions to benchmark and compare.
 By default the `default` export is used; use `--export` to select a named export.
 
-Each function should take a single argument that is the number of iterations to be performed
-(see [Concepts](./Concepts.md) for details).
+Each function takes `n`, the iteration count (see [Concepts](./Concepts) for details).
 
 Example &mdash; what is the fastest way to concatenate two strings:
 
@@ -82,18 +75,17 @@ export default {
 };
 ```
 
-The `n` parameter is specified by the `--iterations` option or determined by trial runs using
-the `--ms` option.
+`n` is set by `--iterations` or determined automatically via `--ms`.
 
 # Output
 
-The utility shows the effective options, then the results table.
+Shows the effective options followed by the results table.
 
 Example:
 
 ![nano-bench](https://github.com/uhop/nano-bench/wiki/images/nano-bench-sample.png)
 
-The main table shows the results of the measurement and the confidence intervals:
+The main table shows measurements and confidence intervals:
 
 - `name` &mdash; the name of the function.
 - `median` &mdash; the median time in milliseconds.
@@ -101,14 +93,12 @@ The main table shows the results of the measurement and the confidence intervals
 - `op/s` &mdash; the number of operations per second as an alternative representation of `median`.
 - `batch` &mdash; the number of iterations per sample.
 
-If the difference between measured functions is statistically significant then
-the significance matrix is printed:
+If differences are statistically significant, a significance matrix follows:
 
 - `#` &mdash; the 1-based index of the function.
 - `name` &mdash; the name of the function.
 
-The `N` by `N` matrix, where `N` is the number of functions, shows what functions are significantly
-different from each other highlighting the differences.
+The N×N matrix shows which pairs differ significantly.
 
 # Deno, Bun, etc.
 
