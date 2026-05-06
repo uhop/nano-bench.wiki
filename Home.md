@@ -1,3 +1,13 @@
+# Dashboard
+
+[![Node.js CI][node-ci-img]][node-ci-url]
+[![NPM version][npm-img]][npm-url]
+
+[npm-img]: https://img.shields.io/npm/v/nano-benchmark.svg
+[npm-url]: https://npmjs.org/package/nano-benchmark
+[node-ci-img]: https://github.com/uhop/nano-bench/actions/workflows/tests.yml/badge.svg
+[node-ci-url]: https://github.com/uhop/nano-bench/actions/workflows/tests.yml
+
 `nano-benchmark` provides command-line utilities for micro-benchmarking code
 with nonparametric statistics and significance testing.
 [Node](https://nodejs.org), [Deno](https://deno.land/) and [Bun](https://bun.sh/) are supported.
