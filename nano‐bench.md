@@ -5,29 +5,59 @@ and significance testing.
 
 ```txt
 $ npx nano-bench --help
-Usage: nano-bench [options] <file>
+Usage: nano-bench [options] <file> [methods...]
 
 Benchmark and compare code.
 
 Arguments:
   file                               File to benchmark.
-                                     If "self", returns its file name to stdout and exits
+                                     If "self", returns its file name to stdout
+                                     and exits
+  methods                            function names to benchmark; omit to run
+                                     all (one name = baseline, no significance
+                                     test)
 
 Options:
   -V, --version                      output the version number
-  -m, --ms <ms>                      measurement time in milliseconds (default: 50)
+  -m, --ms <ms>                      measurement time in milliseconds (default:
+                                     50)
   -i, --iterations <iterations>      measurement iterations (overrides --ms)
   --min-iterations <min-iterations>  minimum number of iterations (default: 1)
   -e, --export <name>                name of the export (default: "default")
   -a, --alpha <alpha>                significance level (default: 0.05)
+  --correction <method>              post-hoc multiple-comparison correction
+                                     (choices: "none", "holm", "bonferroni",
+                                     default: "holm")
   -s, --samples <samples>            number of samples (default: 100)
   -p, --parallel                     collect samples in parallel
   -b, --bootstrap <bootstrap>        number of bootstrap samples (default: 1000)
+  --seed <seed>                      bootstrap RNG seed (32-bit integer;
+                                     default: random)
+  --json <file>                      write results to a JSON file
+  --label <label>                    free-form run label recorded in the JSON
+  -H, --host                         record os.hostname() in the JSON
+  --host-name <name>                 record a custom machine name in the JSON
+                                     (overrides --host)
   -o, --observe                      emit User Timing marks at phase boundaries
                                      (PerformanceObserver/DevTools)
+  -v, --verbose                      show significance test statistics and
+                                     critical values
+  --histogram                        show a distribution histogram per function
+  --chart <type>                     histogram orientation (choices: "columns",
+                                     "bars", default: "columns")
+  --bins <bins>                      histogram bin count (default: auto, scaled
+                                     to samples and terminal size)
+  --no-emoji                         use ASCII fastest/slowest markers (F/S)
+                                     instead of emoji
   --self                             print the file name to stdout and exit
   -h, --help                         display help for command
 ```
+
+Name one or more functions after the file (the `[methods...]` argument) to
+benchmark just those; omit them to run every function in the export. A single
+name runs as a **baseline** &mdash; reported with no significance test.
+
+**Measurement:**
 
 - `--samples` &mdash; number of measurements. Default: `100`.
 - `--bootstrap` &mdash; bootstrap resamples (usually larger than `--samples`). Default: `1000`.
@@ -37,9 +67,26 @@ Options:
     - Note: 100 samples at 50ms each takes at least 5 seconds.
     - `--min-iterations` &mdash; minimum iterations per sample. Default: `1`.
   - `--iterations` &mdash; fixed iteration count, overriding `--ms` (skips calibration).
-- `--alpha` &mdash; significance level for the confidence interval. Default: `0.05` (95% CI).
 - `--parallel` &mdash; collect samples in parallel. Useful for async benchmarks.
+
+**Statistics** (see [Concepts](./Concepts#statistics)):
+
+- `--alpha` &mdash; significance level for the confidence interval and tests. Default: `0.05` (95% CI).
+- `--seed` &mdash; pin the bootstrap RNG seed (32-bit integer). If omitted, a seed is generated and recorded in the JSON, so a saved run stays reproducible.
+- `--correction` &mdash; post-hoc multiple-comparison correction: `none`, `holm` (default), or `bonferroni`. See [Significance and correction](#significance-and-correction) below.
+- `--verbose` (`-v`) &mdash; show the test statistic, critical value, and per-comparison &alpha;.
+
+**Output:**
+
+- `--json` &mdash; write results to a JSON file (see [Saving and comparing results](#saving-and-comparing-results)).
+- `--label` &mdash; free-form run label recorded in the JSON.
+- `--host` / `--host-name` &mdash; record the machine name in the JSON (opt-in).
+- `--histogram` / `--chart` / `--bins` &mdash; per-function distribution chart (see [Distribution histograms](#distribution-histograms)).
+- `--no-emoji` &mdash; ASCII fastest/slowest markers (`F`/`S`) for terminals with shaky emoji widths.
 - `--observe` &mdash; emit [User Timing](https://developer.mozilla.org/en-US/docs/Web/API/Performance_API/User_timing) marks at calibration and sampling phase boundaries (see [User Timing API integration](#user-timing-api-integration) below). Default: off.
+
+**Misc:**
+
 - `--export` &mdash; name of the export to use. Default: `default`.
 - `--self` &mdash; print the script path and exit (for Deno, Bun, etc.).
 
@@ -96,12 +143,77 @@ The main table shows measurements and confidence intervals:
 - `op/s` &mdash; the number of operations per second as an alternative representation of `median`.
 - `batch` &mdash; the number of iterations per sample.
 
-If differences are statistically significant, a significance matrix follows:
+When two or more functions are measured, a `Significance:` line names the test
+(Mann-Whitney U for two functions, Kruskal-Wallis H for three or more), the
+&alpha;, and the post-hoc method and correction. If the difference is
+significant, a matrix follows:
 
 - `#` &mdash; the 1-based index of the function.
 - `name` &mdash; the name of the function.
 
-The N×N matrix shows which pairs differ significantly.
+The N×N matrix shows which pairs differ significantly, with the percentage or
+ratio difference; the fastest function is marked 🐇 and the slowest 🐢.
+
+# Significance and correction
+
+For **two** functions, `nano-bench` runs the
+[Mann-Whitney U test](https://en.wikipedia.org/wiki/Mann%E2%80%93Whitney_U_test)
+(two-sided, tie-corrected). For **three or more**, it runs the
+[Kruskal-Wallis H test](https://en.wikipedia.org/wiki/Kruskal%E2%80%93Wallis_one-way_analysis_of_variance)
+omnibus and, if that is significant, a Conover-Iman pairwise post-hoc to find
+which pairs differ.
+
+Running many pairwise comparisons inflates the chance of a false "significant".
+`--correction` controls this family-wise error rate over the post-hoc pairs:
+
+- `holm` (default) &mdash; the [Holm step-down](https://en.wikipedia.org/wiki/Holm%E2%80%93Bonferroni_method) procedure; uniformly more powerful than Bonferroni, so it is the default.
+- `bonferroni` &mdash; the classic single-step correction; more conservative, kept for familiarity.
+- `none` &mdash; uncorrected post-hoc.
+
+The correction touches only the significance test, never the confidence
+interval's &alpha;. Add `--verbose` to print the statistic, critical value, and
+per-comparison &alpha;. See [Concepts → Statistics](./Concepts#statistics) for the
+rationale.
+
+# Distribution histograms
+
+A median and confidence interval cannot show multimodality, skew, or outlier
+tails (GC pauses, JIT warmup). `--histogram` draws each function's sample
+distribution inline, on a **shared** range and bin set so the shapes are
+comparable:
+
+```bash
+$ npx nano-bench bench.js --histogram               # vertical columns (default)
+$ npx nano-bench bench.js --histogram --chart bars  # horizontal, side by side
+$ npx nano-bench bench.js --histogram --bins 24     # override the bin count
+```
+
+- `--chart columns` (default) stacks per-function histograms as a ridgeline; `--chart bars` lays them out horizontally side by side on a shared vertical axis.
+- `--bins N` overrides the automatic bin count (which scales with the sample count and is capped to the terminal size).
+- Each chart marks the median (▾) and mean (▿); a mean sitting where few samples landed prompts a "may be multimodal" nudge. Clamped outliers are reported as a note, not silently dropped.
+- `--no-emoji` swaps the nudge glyph for terminals with shaky emoji widths.
+
+# Saving and comparing results
+
+`--json <file>` writes the run &mdash; raw samples, summaries, parameters, and
+environment &mdash; to a JSON file. [nano-bench-compare](./nano%E2%80%90bench%E2%80%90compare)
+then views or compares saved runs, **recomputing** significance from the raw
+samples (no re-measuring):
+
+```bash
+$ npx nano-bench bench.js --json before.json --label before
+# ...change the code...
+$ npx nano-bench bench.js --json after.json --label after
+
+$ npx nano-bench-compare before.json after.json   # before/after, paired by name
+```
+
+- `--label <text>` annotates the run (used as its display name when comparing).
+- `--host` records `os.hostname()`; `--host-name <name>` records a custom name. Both are opt-in (the JSON is shareable).
+- `--seed <n>` pins the bootstrap RNG seed; otherwise a seed is generated and recorded, so every saved run reproduces exactly on recompute.
+
+See the [nano-bench-compare](./nano%E2%80%90bench%E2%80%90compare) page for the full
+comparison workflow (paired vs. pooled, the environment-diff banner).
 
 # User Timing API integration
 

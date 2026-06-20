@@ -12,12 +12,15 @@
 with nonparametric statistics and significance testing.
 [Node](https://nodejs.org), [Deno](https://deno.land/) and [Bun](https://bun.sh/) are supported.
 
-Two utilities are available:
+Three utilities are available:
 
 - [nano-watch](./nano‐watch) &mdash; continuously benchmarks a single function,
   showing live statistics and memory usage.
 - [nano-bench](./nano‐bench) &mdash; benchmarks and compares multiple functions,
   calculating confidence intervals and statistical significance.
+- [nano-bench-compare](./nano%E2%80%90bench%E2%80%90compare) &mdash; views and
+  compares saved results (JSON), recomputing significance from the raw samples
+  &mdash; for before/after comparisons across runs.
 
 See [Concepts](./Concepts) for background on the approach.
 
