@@ -5,6 +5,72 @@ Long-form release history for `nano-benchmark`. The
 cliff-notes; this page is the canonical record covering features, internal
 changes, dependency moves, and tooling work.
 
+## 1.1.0 (2026-06-20)
+
+**Save and compare results — `nano-bench-compare`.** A third binary that reads
+results JSON and **recomputes** significance and confidence intervals from the
+raw samples — it never benchmarks. Render one saved run, or compare a baseline
+against a new run. By default it pairs same-named series across files (the
+before/after case — one Mann–Whitney or Kruskal–Wallis per shared name);
+`--pooled` runs a single k-sample omnibus over all series; with no shared name it
+degrades to one omnibus so a single file still renders. Above the table it warns
+on anything that could confound the verdict — differing runtime/engine, OS, CPU,
+total memory, the run parameters, or a same-named function whose `bodyHash`
+changed (code, not noise). `--alpha` / `--correction` override the recorded
+values for the recompute.
+
+**Results JSON export — `--json`.** `nano-bench --json <file>` writes a
+schema-v1 results file: the raw normalized per-sample arrays (the source of
+truth), the derived summaries, the run parameters, a snapshot of the
+environment, and a per-function `bodyHash` (`sha256(fn.toString())`). `--label`
+annotates the run; `-H, --host` / `--host-name <name>` record the machine
+(opt-in — the file is shareable). The bootstrap RNG seed is **always recorded**
+(`--seed <n>` to pin one, otherwise auto-generated), with a per-series
+`mulberry32` stream, so a recompute reproduces the original intervals exactly.
+
+**Distribution histograms — `--histogram`.** Render each function's sample
+distribution inline in the terminal, on a shared range and bin set so the shapes
+are directly comparable — multimodality, skew, and outlier tails a median+CI line
+can't show. `--chart columns` (default, a stacked ridgeline) or `--chart bars`
+(rotated, side by side on a shared axis); `--bins N` overrides the automatic
+count (which scales with the sample size and is capped to the terminal). Median
+(▾) and mean (▿) markers annotate each chart, with a nudge when the mean lands
+where few samples did. Available on both `nano-bench` and `nano-bench-compare`.
+
+**Multiple-comparison correction — `--correction`.** The Kruskal–Wallis
+post-hoc (Conover–Iman pairwise) now controls its family-wise error rate by
+default. `--correction holm` (default) applies the Holm step-down procedure —
+uniformly more powerful than Bonferroni; `bonferroni` is the conservative
+single-step alternative; `none` reproduces the previous uncorrected post-hoc. The
+correction touches only the significance threshold, never the confidence
+interval's α. `-v, --verbose` prints the test statistic, critical value, and
+per-comparison α; the significance output now also names the test, α, and
+post-hoc method on a `Significance:` line.
+
+**Single-function baseline and method selection.** `nano-bench <file>
+[methods…]` takes an optional list of function names — run a subset, or a single
+function as a baseline (reported with no significance test, since there's nothing
+to compare it against in isolation). A single-function file works the same way.
+The selection logic lives in `src/bench/select-functions.js` and is unit-tested.
+
+**`findLevel` termination fix.** The calibration ramp could run away on a
+benchmark that ignores its `n` argument: the doubling used `n << 1` (32-bit,
+wrapped negative past 2³⁰) and had no upper bound. Reps are now capped at
+`Number.MAX_SAFE_INTEGER` and the step is `n * 2`, so a previously-hanging case
+terminates.
+
+**Internal.** Substantial refactor lifting the renderers and significance
+selection out of `bin/` into `src/bench/` (`render/summary-table.js`,
+`render/significance-table.js`, `render/histogram-chart.js`, `results/`,
+`significance.js`, `pair-series.js`, `histogram.js`, `utils/prng.js`,
+`utils/body-hash.js`) so `nano-bench` and `nano-bench-compare` share one renderer
+and one serializer; new public exports (`computeSignificance`, `bootstrapSummary`,
+`mulberry32`, `correctPairwise`, …). Added `emoji-regex` and
+`get-east-asian-width` as direct dependencies so `console-toolkit` measures
+wide-glyph widths faithfully (with `--no-emoji` as an ASCII fallback for terminals
+with shaky emoji handling). `console-toolkit` bumped to 1.4.0; `js-check` extended
+to cover `bin/`. Tests grew to 306 / 372 asserts across Node, Bun, and Deno.
+
 ## 1.0.16 (2026-05-04)
 
 **User Timing API integration.** The `nano-bench` CLI gains a new
