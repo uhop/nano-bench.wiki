@@ -8,6 +8,7 @@
 
 - [nano-watch](nano‐watch)
 - [nano-bench](nano‐bench)
+- [nano-bench-io](nano‐bench‐io)
 - [nano-bench-compare](nano‐bench‐compare)
 
 **Background**

@@ -1,0 +1,128 @@
+`nano-bench-io` benchmarks slow (ms-scale and up) functions one call per run &mdash;
+no batching &mdash; so the run-to-run distribution and its tail stay visible. It
+reports the bootstrap median confidence interval plus p90/p99 tail percentiles,
+flags slow outliers, and shares the significance tests, histograms, JSON export,
+and `--smoke` pre-flight with [nano-bench](nano‐bench).
+
+Use it for I/O-bound and other slow operations where one call is directly
+measurable and the tail is the story; use [nano-bench](nano‐bench) for
+nanosecond-scale hot loops, where batching defeats timer resolution.
+
+# Usage
+
+```txt
+$ npx nano-bench-io --help
+Usage: nano-bench-io [options] <file> [methods...]
+
+Benchmark slow (ms-scale) functions per run: distributions and tails, no
+batching.
+
+Arguments:
+  file                         File to benchmark.
+                               If "self", returns its file name to stdout and
+                               exits
+  methods                      function names to benchmark; omit to run all (one
+                               name = baseline, no significance test)
+
+Options:
+  -V, --version                output the version number
+  -w, --warmup <runs>          discarded warmup runs per function (default: 0)
+  --min-runs <runs>            minimum measured runs per function (default: 10)
+  -t, --budget <ms>            time budget per function in milliseconds
+                               (default: 5000)
+  -r, --runs <runs>            exact number of runs (overrides the stop policy)
+  --stable <pct>               run until the median CI width is <= pct% of the
+                               median (overrides --budget)
+  --max-runs <runs>            hard cap on measured runs (default: 1000)
+  -e, --export <name>          name of the export (default: "default")
+  -a, --alpha <alpha>          significance level (default: 0.05)
+  --correction <method>        post-hoc multiple-comparison correction (choices:
+                               "none", "holm", "bonferroni", default: "holm")
+  -b, --bootstrap <bootstrap>  number of bootstrap samples (default: 1000)
+  --seed <seed>                bootstrap RNG seed (32-bit integer; default:
+                               random)
+  --json <file>                write results to a JSON file
+  --label <label>              free-form run label recorded in the JSON
+  -H, --host                   record os.hostname() in the JSON
+  --host-name <name>           record a custom machine name in the JSON
+                               (overrides --host)
+  -v, --verbose                show significance test statistics and critical
+                               values
+  --histogram                  show a distribution histogram per function
+  --chart <type>               histogram orientation (choices: "columns",
+                               "bars", default: "columns")
+  --bins <bins>                histogram bin count (default: auto, scaled to
+                               samples and terminal size)
+  --no-emoji                   use ASCII fastest/slowest markers (F/S) instead
+                               of emoji
+  --smoke                      run each function once to verify the module, then
+                               exit (non-zero on failure)
+  --self                       print the file name to stdout and exit
+  -h, --help                   display help for command
+```
+
+**Run policy** (per function):
+
+- Default &mdash; keep running while runs &lt; `--min-runs` (10) _or_ elapsed &lt;
+  `--budget` (5000 ms); capped by `--max-runs` (1000).
+- `--runs` (`-r`) &mdash; an exact run count, overriding the stop policy.
+- `--stable <pct>` &mdash; adaptive: run until the bootstrap CI on the median is
+  &le; pct% of the median (checked every 10 runs after `--min-runs`; capped by
+  `--max-runs`).
+- `--warmup` (`-w`) &mdash; discarded warmup runs before measurement (fills
+  caches, JIT, connections).
+
+The remaining options behave exactly as in [nano-bench](nano‐bench).
+
+# File format
+
+The same module format as [nano-bench](nano‐bench) &mdash; an object of functions,
+each taking `n` and looping. `nano-bench-io` always passes `n = 1` (one call is
+directly measurable at ms scale, and batching would erase the per-run
+distribution); keep the loop anyway so the same file works in every tool.
+
+Additionally, the module may export `prepare()` / `teardown()` (named exports,
+sync or async). They are awaited **untimed** around every run, warmup included
+&mdash; use them to reset state so every run measures the same thing (drop a
+cache, open a fresh connection, recreate a temp file):
+
+```js
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+export const prepare = async () => {
+  /* reset state before each run */
+};
+
+export default {
+  fetchPage: async n => {
+    for (let i = 0; i < n; ++i) await sleep(10);
+  }
+};
+```
+
+# Output
+
+The summary table extends [nano-bench](nano‐bench)'s with `p90` / `p99` columns
+and a `runs` column (batch is always 1). After the table:
+
+- **Outlier notes** &mdash; slow-side outliers by modified z-score (&gt; 3.5):
+  when all of them are the first runs, caching/warmup is suspected (consider
+  `--warmup`); scattered slow runs suggest interference from other programs.
+  Notes only &mdash; no sample is ever silently dropped.
+- **Coarse-tail note** &mdash; below 100 runs, p99 lands on the few slowest runs;
+  the note says so instead of letting the number over-promise.
+
+Significance testing, histograms (`--histogram`), and JSON export (`--json`)
+work exactly as in [nano-bench](nano‐bench); the results file records
+`params.mode: "macro"` and per-series `reps: 1`, and
+[nano-bench-compare](nano‐bench‐compare) reads it unchanged.
+
+# Deno, Bun, etc.
+
+Use `--self` to get the script path for running with alternative interpreters:
+
+```bash
+$ npx nano-bench-io benchmark.js
+$ bun `npx nano-bench-io --self` benchmark.js
+$ deno run -A `npx nano-bench-io --self` benchmark.js
+```

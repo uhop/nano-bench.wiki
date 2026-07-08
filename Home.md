@@ -24,6 +24,8 @@ with nonparametric statistics and significance testing.
   showing live statistics and memory usage.
 - [nano-bench](nano‐bench) &mdash; benchmarks and compares multiple functions,
   calculating confidence intervals and statistical significance.
+- [nano-bench-io](nano‐bench‐io) &mdash; benchmarks slow (ms-scale) functions one
+  call per run &mdash; distributions and tail percentiles (p90/p99), no batching.
 - [nano-bench-compare](nano‐bench‐compare) &mdash; views and compares saved
   results (JSON), recomputing significance from the raw samples &mdash; for
   before/after comparisons across runs.
