@@ -34,6 +34,10 @@ Options:
   --stable <pct>               run until the median CI width is <= pct% of the
                                median (overrides --budget)
   --max-runs <runs>            hard cap on measured runs (default: 1000)
+  -c, --command                treat the arguments as shell commands to
+                               benchmark, not a module file
+  --prepare <cmd>              shell command run (untimed) before every run in
+                               command mode
   -e, --export <name>          name of the export (default: "default")
   -a, --alpha <alpha>          significance level (default: 0.05)
   --correction <method>        post-hoc multiple-comparison correction (choices:
@@ -99,6 +103,27 @@ export default {
   }
 };
 ```
+
+# Command mode
+
+`-c` / `--command` benchmarks whole commands instead of module functions &mdash;
+hyperfine's niche, with nonparametric statistics and tail percentiles:
+
+```bash
+$ npx nano-bench-io -c 'node script.js' 'bun script.js'
+$ npx nano-bench-io -c -w 2 --prepare 'sync' 'tar xf big.tar'
+```
+
+- Each command runs via the system shell; stdout/stderr are discarded (child
+  output would garble the live table and skew timing).
+- `--prepare <cmd>` runs untimed before every run &mdash; the canonical
+  cold-cache recipe.
+- A run **fails** when the child exits non-zero or dies by a signal:
+  `--smoke` reports it per command; a measured run aborts with the error.
+- Series are named by the command string; the JSON records
+  `source: {commands}` and a `bodyHash` of the command text. All stop
+  policies, percentiles, outlier notes, significance tests, and histograms
+  work exactly as in module mode.
 
 # Output
 
