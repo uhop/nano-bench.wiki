@@ -1,4 +1,4 @@
-# Dashboard
+# nano-benchmark
 
 [![Node.js CI][node-ci-img]][node-ci-url]
 [![NPM version][npm-img]][npm-url]
@@ -12,17 +12,30 @@
 with nonparametric statistics and significance testing.
 [Node](https://nodejs.org), [Deno](https://deno.land/) and [Bun](https://bun.sh/) are supported.
 
-Three utilities are available:
+# Search
 
-- [nano-watch](./nano‐watch) &mdash; continuously benchmarks a single function,
+&#128269; **[Search this wiki](https://uhop.github.io/wiki-search/app/?wiki=uhop/nano-bench)** &mdash; ranked, deep-linked search via [wiki-search](https://github.com/uhop/wiki-search); [install the bookmarklet](https://uhop.github.io/wiki-search/) to search in place. Fallback: [GitHub wiki search](https://github.com/search?q=repo%3Auhop%2Fnano-bench&type=wikis).
+
+# Documentation
+
+**CLI tools**
+
+- [nano-watch](nano‐watch) &mdash; continuously benchmarks a single function,
   showing live statistics and memory usage.
-- [nano-bench](./nano‐bench) &mdash; benchmarks and compares multiple functions,
+- [nano-bench](nano‐bench) &mdash; benchmarks and compares multiple functions,
   calculating confidence intervals and statistical significance.
-- [nano-bench-compare](./nano%E2%80%90bench%E2%80%90compare) &mdash; views and
-  compares saved results (JSON), recomputing significance from the raw samples
-  &mdash; for before/after comparisons across runs.
+- [nano-bench-compare](nano‐bench‐compare) &mdash; views and compares saved
+  results (JSON), recomputing significance from the raw samples &mdash; for
+  before/after comparisons across runs.
 
-See [Concepts](./Concepts) for background on the approach.
+**Background**
+
+- [Concepts](Concepts) &mdash; background on the approach and the statistics
+  behind it.
+
+**Reference**
+
+- [Release notes](Release-notes) &mdash; full release history.
 
 # Deno, Bun, etc.
 
