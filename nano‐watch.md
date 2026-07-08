@@ -52,6 +52,10 @@ export default n => {
 
 Prints a live-updating table, refreshed after each measurement (≥ `--ms` milliseconds).
 
+A bounded run (`--iterations`) ends with an explicit `process.exit(0)`, so a
+module holding live handles (servers, watchers) can't keep a finished run
+alive.
+
 Example:
 
 ![nano-watch](https://github.com/uhop/nano-bench/wiki/images/nano-watch-sample.png)

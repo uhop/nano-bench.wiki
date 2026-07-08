@@ -140,6 +140,11 @@ export default {
 
 Shows the effective options followed by the results table.
 
+The run ends with an explicit `process.exit(0)` once reporting (and the
+`--json` write) completes, so a module holding live handles (servers,
+watchers) can't keep a finished run alive &mdash; piped output can't stall on a
+process that never exits.
+
 Example:
 
 ![nano-bench](https://github.com/uhop/nano-bench/wiki/images/nano-bench-sample.png)
