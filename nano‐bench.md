@@ -49,6 +49,8 @@ Options:
                                      to samples and terminal size)
   --no-emoji                         use ASCII fastest/slowest markers (F/S)
                                      instead of emoji
+  --smoke                            run each function once to verify the
+                                     module, then exit (non-zero on failure)
   --self                             print the file name to stdout and exit
   -h, --help                         display help for command
 ```
@@ -56,6 +58,12 @@ Options:
 Name one or more functions after the file (the `[methods...]` argument) to
 benchmark just those; omit them to run every function in the export. A single
 name runs as a **baseline** &mdash; reported with no significance test.
+
+Pass `--smoke` to validate a module before a long run: each selected function
+is called once (`n = 1`) and reported ok/failed with a rough duration. The exit
+code is non-zero if any function throws or rejects, and the tool exits promptly
+even if the module holds live handles (servers, watchers). Measurement and
+statistics options are ignored.
 
 **Measurement:**
 
@@ -87,6 +95,7 @@ name runs as a **baseline** &mdash; reported with no significance test.
 
 **Misc:**
 
+- `--smoke` &mdash; run each selected function once to verify the module, then exit (non-zero on failure).
 - `--export` &mdash; name of the export to use. Default: `default`.
 - `--self` &mdash; print the script path and exit (for Deno, Bun, etc.).
 
