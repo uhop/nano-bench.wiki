@@ -172,7 +172,13 @@ ratio difference; the fastest function is marked 🐇 and the slowest 🐢.
 
 For **two** functions, `nano-bench` runs the
 [Mann-Whitney U test](https://en.wikipedia.org/wiki/Mann%E2%80%93Whitney_U_test)
-(two-sided, tie-corrected). For **three or more**, it runs the
+(two-sided, tie-corrected), and reports the **effect size** next to the verdict:
+[Cliff's &delta;](https://en.wikipedia.org/wiki/Effect_size#Effect_size_for_ordinal_data)
+with a magnitude label (negligible / small / medium / large, Romano et al.
+thresholds) and its probability-of-superiority reading &mdash; how often the
+faster function wins a random pair of runs (Vargha-Delaney A&#8321;&#8322;,
+derived from the same rank sums, ties half-counted). Significance says a
+difference _exists_; the effect size says whether it is _big enough to care_. For **three or more**, it runs the
 [Kruskal-Wallis H test](https://en.wikipedia.org/wiki/Kruskal%E2%80%93Wallis_one-way_analysis_of_variance)
 omnibus and, if that is significant, a Conover-Iman pairwise post-hoc to find
 which pairs differ.
