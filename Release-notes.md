@@ -5,6 +5,65 @@ Long-form release history for `nano-benchmark`. The
 cliff-notes; this page is the canonical record covering features, internal
 changes, dependency moves, and tooling work.
 
+## 1.2.0 (2026-07-08)
+
+**A new tool: `nano-bench-io` — macro benchmarking.** Slow (ms-scale and up)
+work is measured one call per run — no batching — so the run-to-run
+distribution and its tail stay visible: the summary adds **p90/p99** columns
+next to the median and its bootstrap CI. Stop policies: at least `--min-runs`
+(10) and `--budget` (5 s) per function by default, `-r` for an exact count, or
+`--stable <pct>` — an adaptive stop that keeps running until the CI on the
+median is tight enough, which no other tool in this niche has. Modules use the
+same file format (functions are called with `n = 1`), plus optional
+`prepare()` / `teardown()` named exports awaited untimed around every run.
+
+**Command mode.** `nano-bench-io -c 'cmd1' 'cmd2'` benchmarks whole shell
+commands — hyperfine's niche with nonparametric statistics. `--prepare <cmd>`
+runs untimed before every run (the cold-cache recipe); a run fails on a
+non-zero exit _or_ a fatal signal; child output is discarded.
+
+**Warmup auto-detection.** Unless `--warmup` is explicit, a windowed
+Mann–Whitney screen sizes the leading slow segment and discards it with a
+quantified note (`--warmup N` pins, `--warmup 0` keeps everything). Slow-side
+outlier notes distinguish caching from interference; a coarse-tail note fires
+below 100 runs.
+
+**Per-run system metrics — `-M`/`--metrics`.** Module mode reports
+`process.resourceUsage()` deltas (CPU, page faults, context switches) on any
+runtime; command mode reads the command's process tree from Linux `/proc`
+(peak RSS, logical/physical I/O bytes, syscall counts) on an adaptive 1→5→25 ms
+poll backoff, with capture-count notes and a majority guard so a few lucky
+snapshots never masquerade as a median. Raw per-run readings persist into the
+JSON, and `nano-bench-compare` renders them side by side.
+
+**Cluster analysis — `--clusters`.** Every `nano-bench-io` /
+`nano-bench-compare` run set is gated by a bootstrap-calibrated dip test; a
+multimodal distribution (fast path vs slow path) gets a note, and `--clusters`
+splits it at KDE density minima, reporting per-cluster weight, median with CI,
+and min/max — the mode count is a labeled heuristic, never an assertion.
+
+**Effect sizes.** Every two-series comparison in all three comparing tools now
+prints Cliff's δ with a magnitude label and the probability the faster wins a
+random pair of runs (Vargha–Delaney A₁₂, derived from the Mann–Whitney rank
+sums; persisted in the JSON) — significance says a difference exists, the
+effect size says how much.
+
+**Smoke pre-flight — `--smoke`.** `nano-bench` and `nano-bench-io` run each
+selected function once, report ok/failed with a duration, and exit non-zero on
+any failure — validate a module before committing to a long collection run.
+
+**Fixes.** Absolute module paths no longer mangle (`path.join` → `path.resolve`
+in `nano-bench` and `nano-watch`); both measuring tools now exit explicitly
+after reporting, so a module holding live handles (servers, watchers) can't
+make a finished run read as hung. Library modules with only a default export
+gained named mirrors (CJS destructuring).
+
+Internal: fleet-standards sweep (retired AI-rules mirror files removed, wiki
+sidebar + search index added, CI no longer fetches the wiki submodule), three
+new wiki pages, new example modules (`io-sample`, `io-bimodal`, `io-warmup`),
+the macro/metrics/clusters design record in `dev-docs/`, and dev-dependency
+updates including TypeScript 7.
+
 ## 1.1.0 (2026-06-20)
 
 **Save and compare results — `nano-bench-compare`.** A third binary that reads
