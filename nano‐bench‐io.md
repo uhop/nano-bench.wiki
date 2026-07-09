@@ -40,6 +40,8 @@ Options:
                                command mode
   -M, --metrics                collect per-run system metrics (rusage; Linux
                                /proc for commands)
+  --clusters                   split multimodal distributions into clusters
+                               (dip-test gated)
   -e, --export <name>          name of the export (default: "default")
   -a, --alpha <alpha>          significance level (default: 0.05)
   --correction <method>        post-hoc multiple-comparison correction (choices:
@@ -147,6 +149,32 @@ a second table; with `--json` the raw per-run readings are persisted too:
   count (`metrics captured in N of M runs`), and below half the runs the row
   is left blank rather than showing a fake median over a slow-run-biased
   minority. On other platforms command metrics are skipped with a note.
+
+# Clusters
+
+Latency distributions are often multimodal (fast path vs slow path, cache hit
+vs miss) &mdash; one median then lies the same way one mean does. Every run set
+is gated by **Hartigan-style dip test** (bootstrap-calibrated against the
+uniform null, seeded): when it flags multimodality, a note suggests
+`--clusters`, and `--clusters` splits the samples at the KDE density minima
+(Gaussian kernel, Silverman bandwidth) and reports each cluster apart:
+
+```txt
+Clusters: mixed — 2 modes (heuristic; dip test p < 0.01)
+
+╭───┬────────┬─────────┬─────────┬─────────┬─────────┬─────────╮
+│ # │ weight │ median  │    +    │    −    │   min   │   max   │
+╞═══╪════════╪═════════╪═════════╪═════════╪═════════╪═════════╡
+│ 1 │    75% │  8.36ms │ +0.58ms │ −0.63ms │  7.48ms │  9.26ms │
+├───┼────────┼─────────┼─────────┼─────────┼─────────┼─────────┤
+│ 2 │    25% │ 30.35ms │ +0.17ms │ −0.17ms │ 30.15ms │ 30.56ms │
+╰───┴────────┴─────────┴─────────┴─────────┴─────────┴─────────╯
+```
+
+The **mode count is a heuristic** &mdash; per-cluster medians, bootstrap CIs,
+weights (the fast-path/slow-path split), and min/max bounds are reported for
+you to confirm, never asserted as ground truth. The same gate and flag exist on
+[nano-bench-compare](./nano‐bench‐compare) for saved runs.
 
 # Output
 

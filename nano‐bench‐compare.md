@@ -24,6 +24,8 @@ Options:
   -v, --verbose          show significance test statistics and critical values
   --pooled               compare all series as one k-sample omnibus instead of
                          pairing by name
+  --clusters             split multimodal distributions into clusters
+                         (dip-test gated)
   --no-emoji             use ASCII fastest/slowest markers (F/S) instead of
                          emoji
   --histogram            show a distribution histogram per series
@@ -36,6 +38,7 @@ Options:
 - `--alpha` &mdash; significance level for the recompute. Default: the first file's recorded &alpha;.
 - `--correction` &mdash; post-hoc correction for the recompute (`none` / `holm` / `bonferroni`). Default: the first file's recorded method. See [nano-bench → Significance and correction](./nano‐bench#significance-and-correction).
 - `--pooled` &mdash; compare all series as one omnibus instead of pairing by name (see below).
+- `--clusters` &mdash; split multimodal series at KDE density minima and report each cluster apart; a dip-test note flags multimodal series even without the flag (see [nano-bench-io → Clusters](./nano‐bench‐io#clusters)).
 - `--verbose` (`-v`) &mdash; show the test statistic, critical value, and per-comparison &alpha;.
 - `--histogram` / `--chart` / `--bins` &mdash; distribution charts, one per series on a shared axis (see [nano-bench → Distribution histograms](./nano‐bench#distribution-histograms)).
 - `--no-emoji` &mdash; ASCII fastest/slowest markers (`F`/`S`).
