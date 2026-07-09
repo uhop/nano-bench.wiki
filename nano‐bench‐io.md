@@ -38,6 +38,8 @@ Options:
                                benchmark, not a module file
   --prepare <cmd>              shell command run (untimed) before every run in
                                command mode
+  -M, --metrics                collect per-run system metrics (rusage; Linux
+                               /proc for commands)
   -e, --export <name>          name of the export (default: "default")
   -a, --alpha <alpha>          significance level (default: 0.05)
   --correction <method>        post-hoc multiple-comparison correction (choices:
@@ -124,6 +126,22 @@ $ npx nano-bench-io -c -w 2 --prepare 'sync' 'tar xf big.tar'
   `source: {commands}` and a `bodyHash` of the command text. All stop
   policies, percentiles, outlier notes, significance tests, and histograms
   work exactly as in module mode.
+
+# System metrics
+
+`-M` / `--metrics` collects per-run system metrics and prints their medians in
+a second table; with `--json` the raw per-run readings are persisted too:
+
+- **Module mode** &mdash; per-run `process.resourceUsage()` deltas: CPU user/sys
+  time, minor/major page faults, voluntary/involuntary context switches.
+  Works on Node, Bun, and Deno.
+- **Command mode (Linux)** &mdash; the child's `/proc/[pid]/{io,status}`:
+  peak RSS, logical and physical read/write bytes, read/write syscall counts.
+  Readings are polled while the child runs and the last successful poll wins
+  &mdash; up to one poll interval (5 ms) of trailing activity can be missed,
+  negligible for genuinely slow processes; a very short command may yield no
+  reading at all (noted in the output). On other platforms command metrics
+  are skipped with a note.
 
 # Output
 

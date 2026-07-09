@@ -332,7 +332,7 @@
       "title": "Usage",
       "heading": "Usage",
       "anchor": "usage",
-      "text": "$ npx nano-bench-io --help Usage: nano-bench-io [options] [methods...] Benchmark slow (ms-scale) functions per run: distributions and tails, no batching. Arguments: file File to benchmark. If \"self\", returns its file name to stdout and exits methods function names to benchmark; omit to run all (one name = baseline, no significance test) Options: -V, --version output the version number -w, --warmup discarded warmup runs per function (default: 0) --min-runs minimum measured runs per function (default: 10) -t, --budget time budget per function in milliseconds (default: 5000) -r, --runs exact number of runs (overrides the stop policy) --stable run until the median CI width is hard cap on measured runs (default: 1000) -c, --command treat the arguments as shell commands to benchmark, not a module file --prepare shell command run (untimed) before every run in command mode -e, --export name of the export (default: \"default\") -a, --alpha significance level (default: 0.05) --correction post-hoc multiple-comparison correction (choices: \"none\", \"holm\", \"bonferroni\", default: \"holm\") -b, --bootstrap number of bootstrap samples (default: 1000) --seed bootstrap RNG seed (32-bit integer; default: random) --json write results to a JSON file --label free-form run label recorded in the JSON -H, --host record os.hostname() in the JSON --host-name record a custom machine name in the JSON (overrides --host) -v, --verbose show significance test statistics and critical values --histogram show a distribution histogram per function --chart histogram orientation (choices: \"columns\", \"bars\", default: \"columns\") --bins histogram bin count (default: auto, scaled to samples and terminal size) --no-emoji use ASCII fastest/slowest markers (F/S) instead of emoji --smoke run each function once to verify the module, then exit (non-zero on failure) --self print the file name to stdout and exit -h, --help display help for command Run policy (per function): Default — keep running while runs < --min-runs (10) or elapsed < --budget (5000 ms); capped by --max-runs (1000). --runs (-r) — an exact run count, overriding the stop policy. --stable — adaptive: run until the bootstrap CI on the median is ≤ pct% of the median (checked every 10 runs after --min-runs; capped by --max-runs). --warmup (-w) — discarded warmup runs before measurement (fills caches, JIT, connections). The remaining options behave exactly as in nano-bench."
+      "text": "$ npx nano-bench-io --help Usage: nano-bench-io [options] [methods...] Benchmark slow (ms-scale) functions per run: distributions and tails, no batching. Arguments: file File to benchmark. If \"self\", returns its file name to stdout and exits methods function names to benchmark; omit to run all (one name = baseline, no significance test) Options: -V, --version output the version number -w, --warmup discarded warmup runs per function (default: 0) --min-runs minimum measured runs per function (default: 10) -t, --budget time budget per function in milliseconds (default: 5000) -r, --runs exact number of runs (overrides the stop policy) --stable run until the median CI width is hard cap on measured runs (default: 1000) -c, --command treat the arguments as shell commands to benchmark, not a module file --prepare shell command run (untimed) before every run in command mode -M, --metrics collect per-run system metrics (rusage; Linux /proc for commands) -e, --export name of the export (default: \"default\") -a, --alpha significance level (default: 0.05) --correction post-hoc multiple-comparison correction (choices: \"none\", \"holm\", \"bonferroni\", default: \"holm\") -b, --bootstrap number of bootstrap samples (default: 1000) --seed bootstrap RNG seed (32-bit integer; default: random) --json write results to a JSON file --label free-form run label recorded in the JSON -H, --host record os.hostname() in the JSON --host-name record a custom machine name in the JSON (overrides --host) -v, --verbose show significance test statistics and critical values --histogram show a distribution histogram per function --chart histogram orientation (choices: \"columns\", \"bars\", default: \"columns\") --bins histogram bin count (default: auto, scaled to samples and terminal size) --no-emoji use ASCII fastest/slowest markers (F/S) instead of emoji --smoke run each function once to verify the module, then exit (non-zero on failure) --self print the file name to stdout and exit -h, --help display help for command Run policy (per function): Default — keep running while runs < --min-runs (10) or elapsed < --budget (5000 ms); capped by --max-runs (1000). --runs (-r) — an exact run count, overriding the stop policy. --stable — adaptive: run until the bootstrap CI on the median is ≤ pct% of the median (checked every 10 runs after --min-runs; capped by --max-runs). --warmup (-w) — discarded warmup runs before measurement (fills caches, JIT, connections). The remaining options behave exactly as in nano-bench."
     },
     {
       "id": 41,
@@ -354,12 +354,20 @@
       "id": 43,
       "page": "nano‐bench‐io",
       "title": "Usage",
+      "heading": "System metrics",
+      "anchor": "system-metrics",
+      "text": "-M / --metrics collects per-run system metrics and prints their medians in a second table; with --json the raw per-run readings are persisted too: Module mode — per-run process.resourceUsage() deltas: CPU user/sys time, minor/major page faults, voluntary/involuntary context switches. Works on Node, Bun, and Deno. Command mode (Linux) — the child's /proc/[pid]/{io,status}: peak RSS, logical and physical read/write bytes, read/write syscall counts. Readings are polled while the child runs and the last successful poll wins — up to one poll interval (5 ms) of trailing activity can be missed, negligible for genuinely slow processes; a very short command may yield no reading at all (noted in the output). On other platforms command metrics are skipped with a note."
+    },
+    {
+      "id": 44,
+      "page": "nano‐bench‐io",
+      "title": "Usage",
       "heading": "Output",
       "anchor": "output",
       "text": "The summary table extends nano-bench's with p90 / p99 columns and a runs column (batch is always 1). After the table: Outlier notes — slow-side outliers by modified z-score (> 3.5): when all of them are the first runs, caching/warmup is suspected (consider --warmup); scattered slow runs suggest interference from other programs. Notes only — no sample is ever silently dropped. Coarse-tail note — below 100 runs, p99 lands on the few slowest runs; the note says so instead of letting the number over-promise. Significance testing, histograms (--histogram), and JSON export (--json) work exactly as in nano-bench; the results file records params.mode: \"macro\" and per-series reps: 1, and nano-bench-compare reads it unchanged."
     },
     {
-      "id": 44,
+      "id": 45,
       "page": "nano‐bench‐io",
       "title": "Usage",
       "heading": "Deno, Bun, etc.",
@@ -367,7 +375,7 @@
       "text": "Use --self to get the script path for running with alternative interpreters: $ npx nano-bench-io benchmark.js $ bun npx nano-bench-io --self benchmark.js $ deno run -A npx nano-bench-io --self benchmark.js"
     },
     {
-      "id": 45,
+      "id": 46,
       "page": "nano‐watch",
       "title": "Usage",
       "heading": "Usage",
@@ -375,7 +383,7 @@
       "text": "nano-watch continuously benchmarks a single function, showing live statistics and memory usage."
     },
     {
-      "id": 46,
+      "id": 47,
       "page": "nano‐watch",
       "title": "Usage",
       "heading": "Usage",
@@ -383,7 +391,7 @@
       "text": "$ npx nano-watch --help Usage: nano-watch [options] [method] Continuously benchmark code. Arguments: file File to benchmark. If \"self\", prints its file name to stdout and exits method Method name to benchmark Options: -V, --version output the version number -m, --ms measurement time in milliseconds (default: 500) -i, --iterations number of iterations (default: Infinity) -e, --export name of the export (default: \"default\") --self print the file name to stdout and exit -h, --help display help for command --ms — measurement time in milliseconds. Default: 500. --iterations — number of samples. Default: Infinity. The table updates after each iteration. Stop with Ctrl + C . --export — name of the export to use. Default: default. --self — print the script path and exit (for Deno, Bun, etc.). The optional method argument selects a function from an object export (see nano-bench file format)."
     },
     {
-      "id": 47,
+      "id": 48,
       "page": "nano‐watch",
       "title": "Usage",
       "heading": "File format",
@@ -391,7 +399,7 @@
       "text": "nano-watch accepts the same file format as nano-bench. Without method, the export must be a function: export default n => { const a = 'a', b = 'b'; for (let i = 0; i < n; ++i) { const x = a + '-' + b; } };"
     },
     {
-      "id": 48,
+      "id": 49,
       "page": "nano‐watch",
       "title": "Usage",
       "heading": "Output",
@@ -399,7 +407,7 @@
       "text": "Prints a live-updating table, refreshed after each measurement (≥ --ms milliseconds). A bounded run (--iterations) ends with an explicit process.exit(0), so a module holding live handles (servers, watchers) can't keep a finished run alive. Example: nano-watch After calibrating the batch size (iterations per call), it displays: # — the iteration number. time — the time in milliseconds of the last iteration. Running statistics: mean — the mean value. stdDev — the standard deviation. median — the median value. skewness — the skewness. kurtosis — the kurtosis. - The excess kurtosis is used. op/s — the number of operations per second as an alternative representation of time values (time, mean, median). Memory-related data obtained with process.memoryUsage(): Used memory in bytes (heapUsed). Total memory in bytes (heapTotal). Resident set size in bytes (rss) — total physical memory used by the process. Live updates require a TTY output. If redirected to a file, only the final table is printed; use --iterations to limit the run."
     },
     {
-      "id": 49,
+      "id": 50,
       "page": "nano‐watch",
       "title": "Usage",
       "heading": "Deno, Bun, etc.",
