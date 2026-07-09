@@ -26,7 +26,8 @@ Arguments:
 
 Options:
   -V, --version                output the version number
-  -w, --warmup <runs>          discarded warmup runs per function (default: 0)
+  -w, --warmup <runs>          discarded warmup runs per function (omitted:
+                               auto-detected; 0 disables detection) (default: 0)
   --min-runs <runs>            minimum measured runs per function (default: 10)
   -t, --budget <ms>            time budget per function in milliseconds
                                (default: 5000)
@@ -78,7 +79,11 @@ Options:
   &le; pct% of the median (checked every 10 runs after `--min-runs`; capped by
   `--max-runs`).
 - `--warmup` (`-w`) &mdash; discarded warmup runs before measurement (fills
-  caches, JIT, connections).
+  caches, JIT, connections). When omitted, warmup is **auto-detected** after
+  collection: a windowed rank screen drops leading runs that read
+  significantly slower than the rest (capped at a quarter of the runs) and a
+  note reports the count &mdash; pin it with `--warmup N` or keep everything
+  with `--warmup 0`. An explicit flag always disables detection.
 
 The remaining options behave exactly as in [nano-bench](nano‐bench).
 
