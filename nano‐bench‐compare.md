@@ -111,6 +111,12 @@ by a significance block per comparison &mdash; the same renderer
 [nano-bench](./nano‐bench#output) uses, with the fastest series marked 🐇 and the
 slowest 🐢. With `--histogram`, a distribution chart per series follows.
 
+When the loaded files carry per-run system metrics (recorded by
+[nano-bench-io](./nano‐bench‐io#system-metrics) `--metrics`), their medians are
+rendered side by side in a metrics table after the summary &mdash; memory and
+I/O diff across runs the same way timing does. Series without metrics are
+simply absent from that table.
+
 # Running
 
 Run it the same way as the other tools: with a global install

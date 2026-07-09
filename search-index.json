@@ -308,7 +308,7 @@
       "title": "Usage",
       "heading": "Output",
       "anchor": "output",
-      "text": "The summary table (median, CI, op/s, batch) is shown for every series, followed by a significance block per comparison — the same renderer nano-bench uses, with the fastest series marked 🐇 and the slowest 🐢. With --histogram, a distribution chart per series follows."
+      "text": "The summary table (median, CI, op/s, batch) is shown for every series, followed by a significance block per comparison — the same renderer nano-bench uses, with the fastest series marked 🐇 and the slowest 🐢. With --histogram, a distribution chart per series follows. When the loaded files carry per-run system metrics (recorded by nano-bench-io --metrics), their medians are rendered side by side in a metrics table after the summary — memory and I/O diff across runs the same way timing does. Series without metrics are simply absent from that table."
     },
     {
       "id": 38,
