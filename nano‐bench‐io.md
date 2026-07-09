@@ -135,13 +135,18 @@ a second table; with `--json` the raw per-run readings are persisted too:
 - **Module mode** &mdash; per-run `process.resourceUsage()` deltas: CPU user/sys
   time, minor/major page faults, voluntary/involuntary context switches.
   Works on Node, Bun, and Deno.
-- **Command mode (Linux)** &mdash; the child's `/proc/[pid]/{io,status}`:
-  peak RSS, logical and physical read/write bytes, read/write syscall counts.
-  Readings are polled while the child runs and the last successful poll wins
-  &mdash; up to one poll interval (5 ms) of trailing activity can be missed,
-  negligible for genuinely slow processes; a very short command may yield no
-  reading at all (noted in the output). On other platforms command metrics
-  are skipped with a note.
+- **Command mode (Linux)** &mdash; `/proc/[pid]/{io,status}` of the
+  **command's process tree**: peak RSS (max of any single process), logical
+  and physical read/write bytes, and read/write syscall counts (summed over
+  the tree). The wrapper shell that spawns the command is excluded &mdash; its
+  readings never pass as the command's. Polling uses an adaptive backoff
+  (every 1 ms for the command's first 100 ms, then 5 ms, then 25 ms past 3 s)
+  and the last successful poll wins &mdash; a sliver of trailing activity can
+  be missed, negligible for genuinely slow processes. A command living only a
+  few ms typically yields no reading: a per-command note reports the capture
+  count (`metrics captured in N of M runs`), and below half the runs the row
+  is left blank rather than showing a fake median over a slow-run-biased
+  minority. On other platforms command metrics are skipped with a note.
 
 # Output
 
