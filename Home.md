@@ -29,6 +29,8 @@ with nonparametric statistics and significance testing.
 - [nano-bench-compare](nano‐bench‐compare) &mdash; views and compares saved
   results (JSON), recomputing significance from the raw samples &mdash; for
   before/after comparisons across runs.
+- [nano-bench-view](nano‐bench‐view) &mdash; serves a browser viewer for saved results:
+  distribution plots, summary, and significance.
 
 **Background**
 

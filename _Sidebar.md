@@ -10,6 +10,7 @@
 - [nano-bench](nano‐bench)
 - [nano-bench-io](nano‐bench‐io)
 - [nano-bench-compare](nano‐bench‐compare)
+- [nano-bench-view](nano‐bench‐view)
 
 **Background**
 
