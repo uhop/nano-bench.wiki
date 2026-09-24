@@ -30,6 +30,10 @@ Options:
                                      default: "holm")
   -s, --samples <samples>            number of samples (default: 100)
   -p, --parallel                     collect samples in parallel
+  --order <order>                    sample order: one sample of each function
+                                     per round, or each function in turn
+                                     (choices: "interleaved", "sequential",
+                                     default: "interleaved")
   -b, --bootstrap <bootstrap>        number of bootstrap samples (default: 1000)
   --seed <seed>                      bootstrap RNG seed (32-bit integer;
                                      default: random)
@@ -75,7 +79,14 @@ statistics options are ignored.
     - Note: 100 samples at 50ms each takes at least 5 seconds.
     - `--min-iterations` &mdash; minimum iterations per sample. Default: `1`.
   - `--iterations` &mdash; fixed iteration count, overriding `--ms` (skips calibration).
-- `--parallel` &mdash; collect samples in parallel. Useful for async benchmarks.
+- `--order` &mdash; how samples are collected. `interleaved` (the default) takes one
+  sample of each function per round and rotates which function goes first, so
+  drift in the machine's state over the run (heat, clock speed, background load)
+  lands on every function alike. `sequential` collects each function's samples in
+  turn, as versions before 2026-09-24 did.
+- `--parallel` &mdash; start all samples of a function at once, to measure an
+  asynchronous operation with others in flight. It changes what is measured, so
+  don't use it to finish a run faster. Can't be combined with `--order`.
 
 **Statistics** (see [Concepts](./Concepts#statistics)):
 
@@ -256,7 +267,9 @@ Mark and measure names follow the convention `nano-bench/<label>/<phase>`,
 where `<label>` is the function's exported name and `<phase>` is one of:
 
 - `find-level` &mdash; calibration (auto-discovery of batch size).
-- `series` &mdash; sequential sample collection (default).
+- `rounds` &mdash; interleaved sample collection (the default), with the label
+  `all` because a round covers every function: `nano-bench/all/rounds`.
+- `series` &mdash; sequential sample collection (`--order sequential`).
 - `series-par` &mdash; parallel sample collection (when `--parallel` is set).
 
 Each phase produces a start mark `nano-bench/<label>/<phase>:start` and a
@@ -285,7 +298,7 @@ integration.
 ## Library API
 
 The runner functions exported from `nano-benchmark/bench/runner.js`
-(`findLevel`, `benchmarkSeries`, `benchmarkSeriesPar`, `measure`, `measurePar`)
+(`findLevel`, `benchmarkSeries`, `benchmarkSeriesPar`, `benchmarkRounds`, `measure`, `measurePar`)
 all accept an `observe` option (`boolean | string`):
 
 - `false` / `undefined` &mdash; no instrumentation (default).
