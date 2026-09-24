@@ -109,7 +109,7 @@ verdict exactly. The rank tests are deterministic regardless of seed. Pass
 
 # Output
 
-The summary table (median, CI, op/s, batch) is shown for every series, followed
+The summary table (median, CI, spread, op/s, batch) is shown for every series, followed
 by a significance block per comparison &mdash; the same renderer
 [nano-bench](./nano‐bench#output) uses, with the fastest series marked 🐇 and the
 slowest 🐢. With `--histogram`, a distribution chart per series follows.

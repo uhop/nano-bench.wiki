@@ -67,15 +67,25 @@ median and a [quantile](https://en.wikipedia.org/wiki/Quantile)-based confidence
 and [kurtosis](https://en.wikipedia.org/wiki/Kurtosis) &mdash; useful as shape diagnostics,
 not as the headline number.)
 
-## Confidence interval — bootstrap percentile of the median
+## Confidence interval and spread
 
-The confidence interval comes from
+Both intervals come from
 [bootstrapping](<https://en.wikipedia.org/wiki/Bootstrapping_(statistics)>): the samples
-are resampled with replacement many times (`--bootstrap`, default 1000), a weighted
-quantile is taken from each resample, and the reported median and its low/high bounds are
-the means of those resampled quantiles. This needs no normal assumption and no closed-form
-standard error. The resampling RNG is seeded (`--seed`, or an auto-recorded seed), so the
-interval is reproducible &mdash; the same samples always yield the same interval.
+are resampled with replacement many times (`--bootstrap`, default 1000). They answer two
+different questions, and the summary tables show both:
+
+- **CI** &mdash; how precisely the median is known. It is the bootstrap percentile
+  confidence interval of the median: the &alpha;/2 and 1&nbsp;&minus;&nbsp;&alpha;/2
+  percentiles of the resampled medians. It narrows as runs accumulate (roughly with the
+  square root of their number), which is what `nano-bench-io --stable` waits for.
+- **Spread** &mdash; how noisy the runs are: the range most runs fall in, estimated as the
+  mean over resamples of the &alpha;/2 and 1&nbsp;&minus;&nbsp;&alpha;/2 quantiles. More
+  runs make it more exact, never narrower.
+
+The reported median is the mean of the resampled medians. None of this needs a normal
+assumption or a closed-form standard error. The resampling RNG is seeded (`--seed`, or an
+auto-recorded seed), so both intervals are reproducible &mdash; the same samples always
+yield the same numbers.
 
 ## Statistical significance
 

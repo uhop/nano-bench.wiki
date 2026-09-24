@@ -80,10 +80,10 @@ A view shows these sections:
 - **Files** &mdash; source file, creation time, runtime, OS, CPU, and parameters of each file.
 - **Warnings** &mdash; differences in environment, parameters, or function bodies across
   files, as in `nano-bench-compare`, and a note for a distribution that looks multimodal.
-- **Summary** &mdash; median, interval, op/s, and batch size of each series, recomputed from
-  the samples with the recorded seed. All rows share one time unit.
-- **Distribution** &mdash; one histogram row per series, with the median as a line and the
-  summary interval shaded. Hold the pointer over a column to see its range and count.
+- **Summary** &mdash; median, CI, spread, op/s, and batch size of each series, recomputed
+  from the samples with the recorded seed. All rows share one time unit.
+- **Distribution** &mdash; one histogram row per series, with the median as a line, the
+  median's CI as a bar on top of it, and the spread shaded. Hold the pointer over a column to see its range and count.
 - **Significance** &mdash; the test, the effect size for a pair, and the pairwise matrix. Read
   a row against a column: the row is faster or slower than the column.
 

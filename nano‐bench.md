@@ -149,11 +149,14 @@ Example:
 
 ![nano-bench](https://github.com/uhop/nano-bench/wiki/images/nano-bench-sample.png)
 
-The main table shows measurements and confidence intervals:
+The main table shows measurements, confidence intervals, and spread:
 
 - `name` &mdash; the name of the function.
-- `median` &mdash; the median time in milliseconds.
-- `+` and `-` &mdash; the confidence interval in milliseconds.
+- `median` &mdash; the median time for one call.
+- `CI` `+` and `-` &mdash; the median's confidence interval: how precisely the median is
+  known. It narrows as samples accumulate.
+- `spread` `+` and `-` &mdash; the range most samples fall in: how noisy the runs are.
+  For more information, see [Concepts](Concepts#confidence-interval-and-spread).
 - `op/s` &mdash; the number of operations per second as an alternative representation of `median`.
 - `batch` &mdash; the number of iterations per sample.
 
