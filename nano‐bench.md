@@ -160,6 +160,12 @@ The main table shows measurements, confidence intervals, and spread:
 - `op/s` &mdash; the number of operations per second as an alternative representation of `median`.
 - `batch` &mdash; the number of iterations per sample.
 
+Under the table, a warning marks any function whose samples look multimodal (a
+dip test, p &lt; 0.05). That usually means some batches paid a garbage collection
+or a slow path, so the median describes only the fast clump; measure such code
+with [nano-bench-io](nano‐bench‐io), which times one call per run and reports the
+tail.
+
 When two or more functions are measured, a `Significance:` line names the test
 (Mann-Whitney U for two functions, Kruskal-Wallis H for three or more), the
 &alpha;, and the post-hoc method and correction. If the difference is
