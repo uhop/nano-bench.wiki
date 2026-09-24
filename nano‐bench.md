@@ -202,10 +202,11 @@ ratio difference; the fastest function is marked 🐇 and the slowest 🐢.
 # Separate processes
 
 Functions measured in one run share a process, so they share its JIT decisions,
-code layout, and heap. A fresh process of the same code can land differently: in
-one measurement, eight processes of one function gave medians up to 22% apart,
-and 12 of 28 process pairs tested as different. `--isolate` measures each
-function in its own process instead:
+code layout, and heap, and one function can change what another measures. In
+`bench/bench-substrings.js`, the variants that allocate triggered garbage
+collections that flattened the shared input string, and `using index` measured
+20% faster beside them than alone. `--isolate` measures each function in its own
+process instead:
 
 - The parent calibrates once and passes the same batch size to every process.
 - Each process runs one function for `--samples` samples, plus one that is
