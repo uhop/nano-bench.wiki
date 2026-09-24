@@ -183,6 +183,10 @@ you to confirm, never asserted as ground truth. The same gate and flag exist on
 
 # Output
 
+While measuring, a progress bar under the table follows the stop policy: runs
+done out of `--runs`, the slower of `--min-runs` and `--budget` by default, or
+the latest CI width against the `--stable` target.
+
 The summary table extends [nano-bench](nano‐bench)'s with `p90` / `p99` columns
 and a `runs` column (batch is always 1). After the table:
 

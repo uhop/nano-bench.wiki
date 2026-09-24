@@ -160,6 +160,10 @@ Example:
 
 ![nano-bench](https://github.com/uhop/nano-bench/wiki/images/nano-bench-sample.png)
 
+While measuring, a progress bar under the table shows the phase (calibrating,
+sampling, bootstrapping), how far it has got, and the time left; it disappears
+when the table is final.
+
 The main table shows measurements, confidence intervals, and spread:
 
 - `name` &mdash; the name of the function.
