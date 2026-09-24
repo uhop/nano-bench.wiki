@@ -34,6 +34,9 @@ Options:
                                      per round, or each function in turn
                                      (choices: "interleaved", "sequential",
                                      default: "interleaved")
+  --isolate                          measure each function in its own process
+  --repeat <n>                       with --isolate: processes per function
+                                     (default: 1)
   -b, --bootstrap <bootstrap>        number of bootstrap samples (default: 1000)
   --seed <seed>                      bootstrap RNG seed (32-bit integer;
                                      default: random)
@@ -84,6 +87,10 @@ statistics options are ignored.
   drift in the machine's state over the run (heat, clock speed, background load)
   lands on every function alike. `sequential` collects each function's samples in
   turn, as versions before 2026-09-24 did.
+- `--isolate` &mdash; measure each function in its own process. See
+  [Separate processes](#separate-processes).
+- `--repeat` &mdash; with `--isolate`, the number of processes per function.
+  Default: `1`.
 - `--parallel` &mdash; start all samples of a function at once, to measure an
   asynchronous operation with others in flight. It changes what is measured, so
   don't use it to finish a run faster. Can't be combined with `--order`.
@@ -191,6 +198,32 @@ significant, a matrix follows:
 
 The N×N matrix shows which pairs differ significantly, with the percentage or
 ratio difference; the fastest function is marked 🐇 and the slowest 🐢.
+
+# Separate processes
+
+Functions measured in one run share a process, so they share its JIT decisions,
+code layout, and heap. A fresh process of the same code can land differently: in
+one measurement, eight processes of one function gave medians up to 22% apart,
+and 12 of 28 process pairs tested as different. `--isolate` measures each
+function in its own process instead:
+
+- The parent calibrates once and passes the same batch size to every process.
+- Each process runs one function for `--samples` samples, plus one that is
+  dropped: a fresh process's first sample pays for JIT warmup.
+- `--repeat N` runs N processes per function. `--order` sets the order they start
+  in: `interleaved` (the default) runs one process of each function per round,
+  rotating which goes first; `sequential` runs all of one function's processes
+  first.
+- With `--repeat` above 1, the significance test compares per-process medians
+  (N per function), because pooling the samples would count a per-process offset
+  as independent evidence. A line reports which function was fastest in each
+  round of processes.
+
+The results file records `params.isolate`, `params.repeat`, and each function's
+`processSizes`, and [nano-bench-compare](nano‐bench‐compare) repeats the
+per-process test from them. Each extra process costs roughly its startup (about
+0.15 seconds on Node.js) plus its samples. `--isolate` can't be combined with
+`--parallel`.
 
 # Significance and correction
 

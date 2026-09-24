@@ -76,6 +76,10 @@ across the files:
   names), the default falls back to one omnibus so a single-file render still
   reproduces the original in-run table.
 
+When every series in a comparison was measured in more than one process
+(`nano-bench --isolate --repeat N`, recorded as `processSizes`), the test compares
+per-process medians instead of the samples, as the original run did.
+
 ```bash
 $ npx nano-bench-compare after.json                      # re-render one saved run
 $ npx nano-bench-compare before.json after.json          # before/after, paired by name

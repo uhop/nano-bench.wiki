@@ -180,7 +180,7 @@
       "title": "Usage",
       "heading": "Usage",
       "anchor": "usage",
-      "text": "$ npx nano-bench --help Usage: nano-bench [options] [methods...] Benchmark and compare code. Arguments: file File to benchmark. If \"self\", returns its file name to stdout and exits methods function names to benchmark; omit to run all (one name = baseline, no significance test) Options: -V, --version output the version number -m, --ms measurement time in milliseconds (default: 50) -i, --iterations measurement iterations (overrides --ms) --min-iterations minimum number of iterations (default: 1) -e, --export name of the export (default: \"default\") -a, --alpha significance level (default: 0.05) --correction post-hoc multiple-comparison correction (choices: \"none\", \"holm\", \"bonferroni\", default: \"holm\") -s, --samples number of samples (default: 100) -p, --parallel collect samples in parallel --order sample order: one sample of each function per round, or each function in turn (choices: \"interleaved\", \"sequential\", default: \"interleaved\") -b, --bootstrap number of bootstrap samples (default: 1000) --seed bootstrap RNG seed (32-bit integer; default: random) --json write results to a JSON file --label free-form run label recorded in the JSON -H, --host record os.hostname() in the JSON --host-name record a custom machine name in the JSON (overrides --host) -o, --observe emit User Timing marks at phase boundaries (PerformanceObserver/DevTools) -v, --verbose show significance test statistics and critical values --histogram show a distribution histogram per function --chart histogram orientation (choices: \"columns\", \"bars\", default: \"columns\") --bins histogram bin count (default: auto, scaled to samples and terminal size) --no-emoji use ASCII fastest/slowest markers (F/S) instead of emoji --smoke run each function once to verify the module, then exit (non-zero on failure) --self print the file name to stdout and exit -h, --help display help for command Name one or more functions after the file (the [methods...] argument) to benchmark just those; omit them to run every function in the export. A single name runs as a baseline — reported with no significance test. Pass --smoke to validate a module before a long run: each selected function is called once (n = 1) and reported ok/failed with a rough duration. The exit code is non-zero if any function throws or rejects, and the tool exits promptly even if the module holds live handles (servers, watchers). Measurement and statistics options are ignored. Measurement: --samples — number of measurements. Default: 100. --bootstrap — bootstrap resamples (usually larger than --samples). Default: 1000. Iterations per sample: --ms — measurement time in milliseconds. Default: 50. - The tool runs trials to find an iteration count exceeding this time. - Note: 100 samples at 50ms each takes at least 5 seconds. - --min-iterations — minimum iterations per sample. Default: 1. --iterations — fixed iteration count, overriding --ms (skips calibration). --order — how samples are collected. interleaved (the default) takes one sample of each function per round and rotates which function goes first, so drift in the machine's state over the run (heat, clock speed, background load) lands on every function alike. sequential collects each function's samples in turn, as versions before 2026-09-24 did. --parallel — start all samples of a function at once, to measure an asynchronous operation with others in flight. It changes what is measured, so don't use it to finish a run faster. Can't be combined with --order. Statistics (see Concepts): --alpha — significance level for the confidence interval and tests. Default: 0.05 (95% CI). --seed — pin the bootstrap RNG seed (32-bit integer). If omitted, a seed is generated and recorded in the JSON, so a saved run stays reproducible. --correction — post-hoc multiple-comparison correction: none, holm (default), or bonferroni. See Significance and correction below. --verbose (-v) — show the test statistic, critical value, and per-comparison . Output: --json — write results to a JSON file (see Saving and comparing results). --label — free-form run label recorded in the JSON. --host / --host-name — record the machine name in the JSON (opt-in). --histogram / --chart / --bins — per-function distribution chart (see Distribution histograms). --no-emoji — ASCII fastest/slowest markers (F/S) for terminals with shaky emoji widths. --observe — emit User Timing marks at calibration and sampling phase boundaries (see User Timing API integration below). Default: off. Misc: --smoke — run each selected function once to verify the module, then exit (non-zero on failure). --export — name of the export to use. Default: default. --self — print the script path and exit (for Deno, Bun, etc.)."
+      "text": "$ npx nano-bench --help Usage: nano-bench [options] [methods...] Benchmark and compare code. Arguments: file File to benchmark. If \"self\", returns its file name to stdout and exits methods function names to benchmark; omit to run all (one name = baseline, no significance test) Options: -V, --version output the version number -m, --ms measurement time in milliseconds (default: 50) -i, --iterations measurement iterations (overrides --ms) --min-iterations minimum number of iterations (default: 1) -e, --export name of the export (default: \"default\") -a, --alpha significance level (default: 0.05) --correction post-hoc multiple-comparison correction (choices: \"none\", \"holm\", \"bonferroni\", default: \"holm\") -s, --samples number of samples (default: 100) -p, --parallel collect samples in parallel --order sample order: one sample of each function per round, or each function in turn (choices: \"interleaved\", \"sequential\", default: \"interleaved\") --isolate measure each function in its own process --repeat with --isolate: processes per function (default: 1) -b, --bootstrap number of bootstrap samples (default: 1000) --seed bootstrap RNG seed (32-bit integer; default: random) --json write results to a JSON file --label free-form run label recorded in the JSON -H, --host record os.hostname() in the JSON --host-name record a custom machine name in the JSON (overrides --host) -o, --observe emit User Timing marks at phase boundaries (PerformanceObserver/DevTools) -v, --verbose show significance test statistics and critical values --histogram show a distribution histogram per function --chart histogram orientation (choices: \"columns\", \"bars\", default: \"columns\") --bins histogram bin count (default: auto, scaled to samples and terminal size) --no-emoji use ASCII fastest/slowest markers (F/S) instead of emoji --smoke run each function once to verify the module, then exit (non-zero on failure) --self print the file name to stdout and exit -h, --help display help for command Name one or more functions after the file (the [methods...] argument) to benchmark just those; omit them to run every function in the export. A single name runs as a baseline — reported with no significance test. Pass --smoke to validate a module before a long run: each selected function is called once (n = 1) and reported ok/failed with a rough duration. The exit code is non-zero if any function throws or rejects, and the tool exits promptly even if the module holds live handles (servers, watchers). Measurement and statistics options are ignored. Measurement: --samples — number of measurements. Default: 100. --bootstrap — bootstrap resamples (usually larger than --samples). Default: 1000. Iterations per sample: --ms — measurement time in milliseconds. Default: 50. - The tool runs trials to find an iteration count exceeding this time. - Note: 100 samples at 50ms each takes at least 5 seconds. - --min-iterations — minimum iterations per sample. Default: 1. --iterations — fixed iteration count, overriding --ms (skips calibration). --order — how samples are collected. interleaved (the default) takes one sample of each function per round and rotates which function goes first, so drift in the machine's state over the run (heat, clock speed, background load) lands on every function alike. sequential collects each function's samples in turn, as versions before 2026-09-24 did. --isolate — measure each function in its own process. See Separate processes. --repeat — with --isolate, the number of processes per function. Default: 1. --parallel — start all samples of a function at once, to measure an asynchronous operation with others in flight. It changes what is measured, so don't use it to finish a run faster. Can't be combined with --order. Statistics (see Concepts): --alpha — significance level for the confidence interval and tests. Default: 0.05 (95% CI). --seed — pin the bootstrap RNG seed (32-bit integer). If omitted, a seed is generated and recorded in the JSON, so a saved run stays reproducible. --correction — post-hoc multiple-comparison correction: none, holm (default), or bonferroni. See Significance and correction below. --verbose (-v) — show the test statistic, critical value, and per-comparison . Output: --json — write results to a JSON file (see Saving and comparing results). --label — free-form run label recorded in the JSON. --host / --host-name — record the machine name in the JSON (opt-in). --histogram / --chart / --bins — per-function distribution chart (see Distribution histograms). --no-emoji — ASCII fastest/slowest markers (F/S) for terminals with shaky emoji widths. --observe — emit User Timing marks at calibration and sampling phase boundaries (see User Timing API integration below). Default: off. Misc: --smoke — run each selected function once to verify the module, then exit (non-zero on failure). --export — name of the export to use. Default: default. --self — print the script path and exit (for Deno, Bun, etc.)."
     },
     {
       "id": 22,
@@ -202,12 +202,20 @@
       "id": 24,
       "page": "nano‐bench",
       "title": "Usage",
+      "heading": "Separate processes",
+      "anchor": "separate-processes",
+      "text": "Functions measured in one run share a process, so they share its JIT decisions, code layout, and heap. A fresh process of the same code can land differently: in one measurement, eight processes of one function gave medians up to 22% apart, and 12 of 28 process pairs tested as different. --isolate measures each function in its own process instead: The parent calibrates once and passes the same batch size to every process. Each process runs one function for --samples samples, plus one that is dropped: a fresh process's first sample pays for JIT warmup. --repeat N runs N processes per function. --order sets the order they start in: interleaved (the default) runs one process of each function per round, rotating which goes first; sequential runs all of one function's processes first. With --repeat above 1, the significance test compares per-process medians (N per function), because pooling the samples would count a per-process offset as independent evidence. A line reports which function was fastest in each round of processes. The results file records params.isolate, params.repeat, and each function's processSizes, and nano-bench-compare repeats the per-process test from them. Each extra process costs roughly its startup (about 0.15 seconds on Node.js) plus its samples. --isolate can't be combined with --parallel."
+    },
+    {
+      "id": 25,
+      "page": "nano‐bench",
+      "title": "Usage",
       "heading": "Significance and correction",
       "anchor": "significance-and-correction",
       "text": "For two functions, nano-bench runs the Mann-Whitney U test (two-sided, tie-corrected), and reports the effect size next to the verdict: Cliff's with a magnitude label (negligible / small / medium / large, Romano et al. thresholds) and its probability-of-superiority reading — how often the faster function wins a random pair of runs (Vargha-Delaney A₁₂, derived from the same rank sums, ties half-counted). Significance says a difference exists; the effect size says whether it is big enough to care. For three or more, it runs the Kruskal-Wallis H test omnibus and, if that is significant, a Conover-Iman pairwise post-hoc to find which pairs differ. Running many pairwise comparisons inflates the chance of a false \"significant\". --correction controls this family-wise error rate over the post-hoc pairs: holm (default) — the Holm step-down procedure; uniformly more powerful than Bonferroni, so it is the default. bonferroni — the classic single-step correction; more conservative, kept for familiarity. none — uncorrected post-hoc. The correction touches only the significance test, never the confidence interval's . Add --verbose to print the statistic, critical value, and per-comparison . See Concepts → Statistics for the rationale."
     },
     {
-      "id": 25,
+      "id": 26,
       "page": "nano‐bench",
       "title": "Usage",
       "heading": "Distribution histograms",
@@ -215,7 +223,7 @@
       "text": "A median and confidence interval cannot show multimodality, skew, or outlier tails (GC pauses, JIT warmup). --histogram draws each function's sample distribution inline, on a shared range and bin set so the shapes are comparable: $ npx nano-bench bench.js --histogram # vertical columns (default) $ npx nano-bench bench.js --histogram --chart bars # horizontal, side by side $ npx nano-bench bench.js --histogram --bins 24 # override the bin count --chart columns (default) stacks per-function histograms as a ridgeline; --chart bars lays them out horizontally side by side on a shared vertical axis. --bins N overrides the automatic bin count (which scales with the sample count and is capped to the terminal size). Each chart marks the median (▾) and mean (▿); a mean sitting where few samples landed prompts a \"may be multimodal\" nudge. Clamped outliers are reported as a note, not silently dropped. --no-emoji swaps the nudge glyph for terminals with shaky emoji widths."
     },
     {
-      "id": 26,
+      "id": 27,
       "page": "nano‐bench",
       "title": "Usage",
       "heading": "Saving and comparing results",
@@ -223,7 +231,7 @@
       "text": "--json writes the run — raw samples, summaries, parameters, and environment — to a JSON file. nano-bench-compare then views or compares saved runs, recomputing significance from the raw samples (no re-measuring): $ npx nano-bench bench.js --json before.json --label before ...change the code... $ npx nano-bench bench.js --json after.json --label after $ npx nano-bench-compare before.json after.json # before/after, paired by name --label annotates the run (used as its display name when comparing). --host records os.hostname(); --host-name records a custom name. Both are opt-in (the JSON is shareable). --seed pins the bootstrap RNG seed; otherwise a seed is generated and recorded, so every saved run reproduces exactly on recompute. See the nano-bench-compare page for the full comparison workflow (paired vs. pooled, the environment-diff banner)."
     },
     {
-      "id": 27,
+      "id": 28,
       "page": "nano‐bench",
       "title": "Usage",
       "heading": "User Timing API integration",
@@ -231,7 +239,7 @@
       "text": "The --observe flag emits performance.mark and performance.measure entries at calibration and sampling phase boundaries. Marks are written to the standard performance timeline and are observable via PerformanceObserver or visible in DevTools / node --inspect traces — useful for correlating benchmark variability with GC pauses, V8 optimization events, etc. Mark and measure names follow the convention nano-bench/ / , where is the function's exported name and is one of: find-level — calibration (auto-discovery of batch size). rounds — interleaved sample collection (the default), with the label all because a round covers every function: nano-bench/all/rounds. series — sequential sample collection (--order sequential). series-par — parallel sample collection (when --parallel is set). Each phase produces a start mark nano-bench/ / :start and a measure nano-bench/ / with the duration."
     },
     {
-      "id": 28,
+      "id": 29,
       "page": "nano‐bench",
       "title": "Usage",
       "heading": "Consumer example",
@@ -239,7 +247,7 @@
       "text": "import {PerformanceObserver} from 'node:perfhooks'; const obs = new PerformanceObserver(list => { for (const e of list.getEntries()) { console.log(${e.name}: ${e.duration.toFixed(2)} ms); } }); obs.observe({entryTypes: ['measure']});"
     },
     {
-      "id": 29,
+      "id": 30,
       "page": "nano‐bench",
       "title": "Usage",
       "heading": "Cost",
@@ -247,7 +255,7 @@
       "text": "Marks have a small fixed cost per phase (no per-sample overhead), so leaving --observe on does not affect measurement accuracy. The default is off purely to keep the perf timeline buffer empty for users who don't need the integration."
     },
     {
-      "id": 30,
+      "id": 31,
       "page": "nano‐bench",
       "title": "Usage",
       "heading": "Library API",
@@ -255,7 +263,7 @@
       "text": "The runner functions exported from nano-benchmark/bench/runner.js (findLevel, benchmarkSeries, benchmarkSeriesPar, benchmarkRounds, measure, measurePar) all accept an observe option (boolean | string): false / undefined — no instrumentation (default). true — emit marks with the default label \"default\". string — emit marks with the given label. import {measure} from 'nano-benchmark/bench/runner.js'; const fn = n => { let s = 0; for (let i = 0; i < n; ++i) s += i; }; const stats = await measure(fn, {nSeries: 50, observe: 'sum-loop'}); measure / measurePar thread the option through to their inner findLevel and benchmarkSeries(Par) calls, so a single observe argument produces both calibration and sample-collection entries."
     },
     {
-      "id": 31,
+      "id": 32,
       "page": "nano‐bench",
       "title": "Usage",
       "heading": "Deno, Bun, etc.",
@@ -263,7 +271,7 @@
       "text": "Use --self to get the script path for running with alternative interpreters: $ npx nano-bench benchmark.js $ bun npx nano-bench --self benchmark.js $ deno run --allow-read --allow-hrtime npx nano-bench --self benchmark.js $ deno run -A npx nano-bench --self benchmark.js $ node npx nano-bench --self benchmark.js"
     },
     {
-      "id": 32,
+      "id": 33,
       "page": "nano‐bench‐compare",
       "title": "Usage",
       "heading": "Usage",
@@ -271,7 +279,7 @@
       "text": "nano-bench-compare views and compares saved nano-bench results JSON files. It recomputes significance and confidence intervals from the raw samples stored in each file — it never runs a benchmark. Use it to re-render a saved run, or to compare a baseline against a new run (before/after) without re-measuring."
     },
     {
-      "id": 33,
+      "id": 34,
       "page": "nano‐bench‐compare",
       "title": "Usage",
       "heading": "Usage",
@@ -279,7 +287,7 @@
       "text": "$ npx nano-bench-compare --help Usage: nano-bench-compare [options] View and compare nano-bench results JSON files. Arguments: files one or more results JSON files Options: -V, --version output the version number -a, --alpha significance level for the recompute (default: the first file’s α) --correction post-hoc correction (default: the first file’s method) (choices: \"none\", \"holm\", \"bonferroni\") -v, --verbose show significance test statistics and critical values --pooled compare all series as one k-sample omnibus instead of pairing by name --clusters split multimodal distributions into clusters (dip-test gated) --no-emoji use ASCII fastest/slowest markers (F/S) instead of emoji --histogram show a distribution histogram per series --chart histogram orientation (choices: \"columns\", \"bars\", default: \"columns\") --bins histogram bin count (default: auto) -h, --help display help for command --alpha — significance level for the recompute. Default: the first file's recorded . --correction — post-hoc correction for the recompute (none / holm / bonferroni). Default: the first file's recorded method. See nano-bench → Significance and correction. --pooled — compare all series as one omnibus instead of pairing by name (see below). --clusters — split multimodal series at KDE density minima and report each cluster apart; a dip-test note flags multimodal series even without the flag (see nano-bench-io → Clusters). --verbose (-v) — show the test statistic, critical value, and per-comparison . --histogram / --chart / --bins — distribution charts, one per series on a shared axis (see nano-bench → Distribution histograms). --no-emoji — ASCII fastest/slowest markers (F/S)."
     },
     {
-      "id": 34,
+      "id": 35,
       "page": "nano‐bench‐compare",
       "title": "Usage",
       "heading": "Producing files to compare",
@@ -287,15 +295,15 @@
       "text": "Save runs with nano-bench --json: $ npx nano-bench bench.js --json before.json --label before ...change the code... $ npx nano-bench bench.js --json after.json --label after Each file stores the raw per-sample arrays (the source of truth), the derived summaries, the run parameters (including the bootstrap seed), and a snapshot of the environment. The --label becomes the run's display name when comparing."
     },
     {
-      "id": 35,
+      "id": 36,
       "page": "nano‐bench‐compare",
       "title": "Usage",
       "heading": "Comparison modes",
       "anchor": "comparison-modes",
-      "text": "Given a baseline and a new run, nano-bench-compare joins same-named series across the files: Paired by name (default) — one before/after test per function name that appears in two or more files (two series → Mann-Whitney; three or more versions of one name → Kruskal-Wallis within that group). A name that appears only once is listed in the summary table but not tested. This is the headline \"save a baseline, run a new version, compare\" case. Pooled (--pooled) — throw every series into one Kruskal-Wallis omnibus with a Conover-Iman post-hoc matrix across all of them. It answers \"which of these series differ from which\", but for a before/after it buries the meaningful same-name pairs among cross-name ones and lets unrelated series perturb the ranks — so it is opt-in. Degrade — if no name is shared (a single file, or files with disjoint names), the default falls back to one omnibus so a single-file render still reproduces the original in-run table. $ npx nano-bench-compare after.json # re-render one saved run $ npx nano-bench-compare before.json after.json # before/after, paired by name $ npx nano-bench-compare before.json after.json --pooled # one omnibus over all series $ npx nano-bench-compare a.json b.json c.json # k-way comparison"
+      "text": "Given a baseline and a new run, nano-bench-compare joins same-named series across the files: Paired by name (default) — one before/after test per function name that appears in two or more files (two series → Mann-Whitney; three or more versions of one name → Kruskal-Wallis within that group). A name that appears only once is listed in the summary table but not tested. This is the headline \"save a baseline, run a new version, compare\" case. Pooled (--pooled) — throw every series into one Kruskal-Wallis omnibus with a Conover-Iman post-hoc matrix across all of them. It answers \"which of these series differ from which\", but for a before/after it buries the meaningful same-name pairs among cross-name ones and lets unrelated series perturb the ranks — so it is opt-in. Degrade — if no name is shared (a single file, or files with disjoint names), the default falls back to one omnibus so a single-file render still reproduces the original in-run table. When every series in a comparison was measured in more than one process (nano-bench --isolate --repeat N, recorded as processSizes), the test compares per-process medians instead of the samples, as the original run did. $ npx nano-bench-compare after.json # re-render one saved run $ npx nano-bench-compare before.json after.json # before/after, paired by name $ npx nano-bench-compare before.json after.json --pooled # one omnibus over all series $ npx nano-bench-compare a.json b.json c.json # k-way comparison"
     },
     {
-      "id": 36,
+      "id": 37,
       "page": "nano‐bench‐compare",
       "title": "Usage",
       "heading": "Comparability banner",
@@ -303,7 +311,7 @@
       "text": "Recomputing from saved samples is exact, but it does not make a cross-machine comparison valid. Above the results, nano-bench-compare warns on anything that could confound the verdict: Environment differences — runtime/engine version, OS/arch, CPU model and count, total memory. (host and the instantaneous cpu.speedMHz are shown as provenance but never trigger a warning.) Parameter differences — alpha, samples, bootstrap, correction. Body changes — for a same-named pair, a differing bodyHash (sha256 of the function source) means the code changed, so a measured delta may be real; an identical hash means any delta is environment or noise. Read a warned comparison with care — the difference may be the machine, not the code."
     },
     {
-      "id": 37,
+      "id": 38,
       "page": "nano‐bench‐compare",
       "title": "Usage",
       "heading": "Reproducibility",
@@ -311,7 +319,7 @@
       "text": "Every saved run records its bootstrap seed, and each series uses its own seeded mulberry32 stream, so a recompute reproduces the original run's median, CI, and verdict exactly. The rank tests are deterministic regardless of seed. Pass --alpha to deliberately re-decide at a different threshold."
     },
     {
-      "id": 38,
+      "id": 39,
       "page": "nano‐bench‐compare",
       "title": "Usage",
       "heading": "Output",
@@ -319,7 +327,7 @@
       "text": "The summary table (median, CI, spread, op/s, batch) is shown for every series, followed by a significance block per comparison — the same renderer nano-bench uses, with the fastest series marked 🐇 and the slowest 🐢. With --histogram, a distribution chart per series follows. When the loaded files carry per-run system metrics (recorded by nano-bench-io --metrics), their medians are rendered side by side in a metrics table after the summary — memory and I/O diff across runs the same way timing does. Series without metrics are simply absent from that table."
     },
     {
-      "id": 39,
+      "id": 40,
       "page": "nano‐bench‐compare",
       "title": "Usage",
       "heading": "Running",
@@ -327,7 +335,7 @@
       "text": "Run it the same way as the other tools: with a global install (npm install -g nano-benchmark) nano-bench-compare is on the PATH; otherwise prefix with npx. Comparison only reads JSON and uses no high-precision timers, so any of Node, Bun, or Deno works: $ npx nano-bench-compare before.json after.json $ bun nodemodules/nano-benchmark/bin/nano-bench-compare.js before.json after.json $ deno run -A nodemodules/nano-benchmark/bin/nano-bench-compare.js before.json after.json Unlike nano-bench and nano-watch, this tool has no --self option — it is not benchmarking, so there is no calibration step to keep out of the timed path."
     },
     {
-      "id": 40,
+      "id": 41,
       "page": "nano‐bench‐io",
       "title": "Usage",
       "heading": "Usage",
@@ -335,7 +343,7 @@
       "text": "nano-bench-io benchmarks slow (ms-scale and up) functions one call per run — no batching — so the run-to-run distribution and its tail stay visible. It reports the bootstrap median confidence interval plus p90/p99 tail percentiles, flags slow outliers, and shares the significance tests, histograms, JSON export, and --smoke pre-flight with nano-bench. Use it for I/O-bound and other slow operations where one call is directly measurable and the tail is the story; use nano-bench for nanosecond-scale hot loops, where batching defeats timer resolution."
     },
     {
-      "id": 41,
+      "id": 42,
       "page": "nano‐bench‐io",
       "title": "Usage",
       "heading": "Usage",
@@ -343,7 +351,7 @@
       "text": "$ npx nano-bench-io --help Usage: nano-bench-io [options] [methods...] Benchmark slow (ms-scale) functions per run: distributions and tails, no batching. Arguments: file File to benchmark. If \"self\", returns its file name to stdout and exits methods function names to benchmark; omit to run all (one name = baseline, no significance test) Options: -V, --version output the version number -w, --warmup discarded warmup runs per function (omitted: auto-detected; 0 disables detection) (default: 0) --min-runs minimum measured runs per function (default: 10) -t, --budget time budget per function in milliseconds (default: 5000) -r, --runs exact number of runs (overrides the stop policy) --stable run until the median CI width is hard cap on measured runs (default: 1000) -c, --command treat the arguments as shell commands to benchmark, not a module file --prepare shell command run (untimed) before every run in command mode -M, --metrics collect per-run system metrics (rusage; Linux /proc for commands) --clusters split multimodal distributions into clusters (dip-test gated) -e, --export name of the export (default: \"default\") -a, --alpha significance level (default: 0.05) --correction post-hoc multiple-comparison correction (choices: \"none\", \"holm\", \"bonferroni\", default: \"holm\") -b, --bootstrap number of bootstrap samples (default: 1000) --seed bootstrap RNG seed (32-bit integer; default: random) --json write results to a JSON file --label free-form run label recorded in the JSON -H, --host record os.hostname() in the JSON --host-name record a custom machine name in the JSON (overrides --host) -v, --verbose show significance test statistics and critical values --histogram show a distribution histogram per function --chart histogram orientation (choices: \"columns\", \"bars\", default: \"columns\") --bins histogram bin count (default: auto, scaled to samples and terminal size) --no-emoji use ASCII fastest/slowest markers (F/S) instead of emoji --smoke run each function once to verify the module, then exit (non-zero on failure) --self print the file name to stdout and exit -h, --help display help for command Run policy (per function): Default — keep running while runs < --min-runs (10) or elapsed < --budget (5000 ms); capped by --max-runs (1000). --runs (-r) — an exact run count, overriding the stop policy. --stable — adaptive: run until the bootstrap CI on the median is ≤ pct% of the median (checked every 10 runs after --min-runs; capped by --max-runs). --warmup (-w) — discarded warmup runs before measurement (fills caches, JIT, connections). When omitted, warmup is auto-detected after collection: a windowed rank screen drops leading runs that read significantly slower than the rest (capped at a quarter of the runs) and a note reports the count — pin it with --warmup N or keep everything with --warmup 0. An explicit flag always disables detection. The remaining options behave exactly as in nano-bench."
     },
     {
-      "id": 42,
+      "id": 43,
       "page": "nano‐bench‐io",
       "title": "Usage",
       "heading": "File format",
@@ -351,7 +359,7 @@
       "text": "The same module format as nano-bench — an object of functions, each taking n and looping. nano-bench-io always passes n = 1 (one call is directly measurable at ms scale, and batching would erase the per-run distribution); keep the loop anyway so the same file works in every tool. Additionally, the module may export prepare() / teardown() (named exports, sync or async). They are awaited untimed around every run, warmup included — use them to reset state so every run measures the same thing (drop a cache, open a fresh connection, recreate a temp file): const sleep = ms => new Promise(resolve => setTimeout(resolve, ms)); export const prepare = async () => { / reset state before each run / }; export default { fetchPage: async n => { for (let i = 0; i < n; ++i) await sleep(10); } };"
     },
     {
-      "id": 43,
+      "id": 44,
       "page": "nano‐bench‐io",
       "title": "Usage",
       "heading": "Command mode",
@@ -359,7 +367,7 @@
       "text": "-c / --command benchmarks whole commands instead of module functions — hyperfine's niche, with nonparametric statistics and tail percentiles: $ npx nano-bench-io -c 'node script.js' 'bun script.js' $ npx nano-bench-io -c -w 2 --prepare 'sync' 'tar xf big.tar' Each command runs via the system shell; stdout/stderr are discarded (child output would garble the live table and skew timing). --prepare runs untimed before every run — the canonical cold-cache recipe. A run fails when the child exits non-zero or dies by a signal: --smoke reports it per command; a measured run aborts with the error. Series are named by the command string; the JSON records source: {commands} and a bodyHash of the command text. All stop policies, percentiles, outlier notes, significance tests, and histograms work exactly as in module mode."
     },
     {
-      "id": 44,
+      "id": 45,
       "page": "nano‐bench‐io",
       "title": "Usage",
       "heading": "System metrics",
@@ -367,7 +375,7 @@
       "text": "-M / --metrics collects per-run system metrics and prints their medians in a second table; with --json the raw per-run readings are persisted too: Module mode — per-run process.resourceUsage() deltas: CPU user/sys time, minor/major page faults, voluntary/involuntary context switches. Works on Node, Bun, and Deno. Command mode (Linux) — /proc/[pid]/{io,status} of the command's process tree: peak RSS (max of any single process), logical and physical read/write bytes, and read/write syscall counts (summed over the tree). The wrapper shell that spawns the command is excluded — its readings never pass as the command's. Polling uses an adaptive backoff (every 1 ms for the command's first 100 ms, then 5 ms, then 25 ms past 3 s) and the last successful poll wins — a sliver of trailing activity can be missed, negligible for genuinely slow processes. A command living only a few ms typically yields no reading: a per-command note reports the capture count (metrics captured in N of M runs), and below half the runs the row is left blank rather than showing a fake median over a slow-run-biased minority. On other platforms command metrics are skipped with a note."
     },
     {
-      "id": 45,
+      "id": 46,
       "page": "nano‐bench‐io",
       "title": "Usage",
       "heading": "Clusters",
@@ -375,7 +383,7 @@
       "text": "Latency distributions are often multimodal (fast path vs slow path, cache hit vs miss) — one median then lies the same way one mean does. Every run set is gated by Hartigan-style dip test (bootstrap-calibrated against the uniform null, seeded): when it flags multimodality, a note suggests --clusters, and --clusters splits the samples at the KDE density minima (Gaussian kernel, Silverman bandwidth) and reports each cluster apart: Clusters: mixed — 2 modes (heuristic; dip test p < 0.01) ╭───┬────────┬─────────┬─────────┬─────────┬─────────┬─────────╮ │ # │ weight │ median │ + │ − │ min │ max │ ╞═══╪════════╪═════════╪═════════╪═════════╪═════════╪═════════╡ │ 1 │ 75% │ 8.36ms │ +0.58ms │ −0.63ms │ 7.48ms │ 9.26ms │ ├───┼────────┼─────────┼─────────┼─────────┼─────────┼─────────┤ │ 2 │ 25% │ 30.35ms │ +0.17ms │ −0.17ms │ 30.15ms │ 30.56ms │ ╰───┴────────┴─────────┴─────────┴─────────┴─────────┴─────────╯ The mode count is a heuristic — per-cluster medians, bootstrap CIs, weights (the fast-path/slow-path split), and min/max bounds are reported for you to confirm, never asserted as ground truth. The same gate and flag exist on nano-bench-compare for saved runs."
     },
     {
-      "id": 46,
+      "id": 47,
       "page": "nano‐bench‐io",
       "title": "Usage",
       "heading": "Output",
@@ -383,7 +391,7 @@
       "text": "While measuring, a progress bar under the table follows the stop policy: runs done out of --runs, the slower of --min-runs and --budget by default, or the latest CI width against the --stable target. The summary table extends nano-bench's with p90 / p99 columns and a runs column (batch is always 1). After the table: Outlier notes — slow-side outliers by modified z-score (> 3.5): when all of them are the first runs, caching/warmup is suspected (consider --warmup); scattered slow runs suggest interference from other programs. Notes only — no sample is ever silently dropped. Coarse-tail note — below 100 runs, p99 lands on the few slowest runs; the note says so instead of letting the number over-promise. Significance testing, histograms (--histogram), and JSON export (--json) work exactly as in nano-bench; the results file records params.mode: \"macro\" and per-series reps: 1, and nano-bench-compare reads it unchanged."
     },
     {
-      "id": 47,
+      "id": 48,
       "page": "nano‐bench‐io",
       "title": "Usage",
       "heading": "Deno, Bun, etc.",
@@ -391,7 +399,7 @@
       "text": "Use --self to get the script path for running with alternative interpreters: $ npx nano-bench-io benchmark.js $ bun npx nano-bench-io --self benchmark.js $ deno run -A npx nano-bench-io --self benchmark.js"
     },
     {
-      "id": 48,
+      "id": 49,
       "page": "nano‐bench‐view",
       "title": "Installation",
       "heading": "Installation",
@@ -399,7 +407,7 @@
       "text": "nano-bench-view serves a browser viewer for saved nano-bench results JSON files. The viewer plots each function's sample distribution and repeats the summary, the comparability warnings, and the significance matrix of nano-bench-compare, computed by the same code from the same saved samples. [!WARNING] The server is a development tool. It isn't hardened and isn't meant for general web serving: it serves every file under the root folder, without authentication, to anyone who can reach it. You are responsible for its security, and outside localhost you are on your own."
     },
     {
-      "id": 49,
+      "id": 50,
       "page": "nano‐bench‐view",
       "title": "Installation",
       "heading": "Installation",
@@ -407,7 +415,7 @@
       "text": "The server comes from tape-six, an optional peer dependency. Install it next to nano-benchmark: npm install --save-dev tape-six Without it, nano-bench-view prints that install command and exits with status 1."
     },
     {
-      "id": 50,
+      "id": 51,
       "page": "nano‐bench‐view",
       "title": "Installation",
       "heading": "Usage",
@@ -415,7 +423,7 @@
       "text": "$ npx nano-bench-view --help Usage: nano-bench-view [options] [files...] Serve a browser viewer for nano-bench results JSON files found under the root folder. Arguments: files results files to open directly (must be inside the root folder) Options: -V, --version output the version number -r, --root root folder to serve and search for results (default: the current folder) --host interface to listen on (default: \"localhost\") -p, --port port to listen on (default: 3000) --show-dot-files show dot-files in folder listings --trace log every request -h, --help display help for command The server is a development tool: it is not hardened and must not serve the open web. You are responsible for its security; outside localhost, you are on your own. files — results files to open directly. The printed viewer URL carries one ?view= parameter for each file. --root — the folder to serve. The viewer lists every nano-bench results file under it, skipping dot-folders and nodemodules. --host — the interface to listen on. Anything other than localhost, 127.0.0.1, or ::1 exposes the server beyond this machine and prints a warning at startup. --port — the port. If it is in use, the command says so; pick another one. --show-dot-files — list dot-files in folder listings. --trace — log every request."
     },
     {
-      "id": 51,
+      "id": 52,
       "page": "nano‐bench‐view",
       "title": "Installation",
       "heading": "Remote machines",
@@ -423,7 +431,7 @@
       "text": "When the results live on another machine, run nano-bench-view there and forward its port over SSH instead of listening on a public interface: ssh -L 3000:localhost:3000 HOST npx nano-bench-view Replace HOST with the remote machine. Then open http://localhost:3000/ in a local browser."
     },
     {
-      "id": 52,
+      "id": 53,
       "page": "nano‐bench‐view",
       "title": "Installation",
       "heading": "The viewer",
@@ -431,7 +439,7 @@
       "text": "The root URL opens the results picker. It lists the result files on the server with their series, creation time, and runtime. Select one file to view it, or several to compare them. A file input opens results from the local computer; the browser reads them and uploads nothing. A view shows these sections: Files — source file, creation time, runtime, OS, CPU, and parameters of each file. Warnings — differences in environment, parameters, or function bodies across files, as in nano-bench-compare, and a note for a distribution that looks multimodal. Summary — median, CI, spread, op/s, and batch size of each series, recomputed from the samples with the recorded seed. All rows share one time unit. Distribution — one histogram row per series, with the median as a line, the median's CI as a bar on top of it, and the spread shaded. Hold the pointer over a column to see its range and count. Significance — the test, the effect size for a pair, and the pairwise matrix. Read a row against a column: the row is faster or slower than the column. Several files are compared as in nano-bench-compare: same-named series pair across files."
     },
     {
-      "id": 53,
+      "id": 54,
       "page": "nano‐bench‐view",
       "title": "Installation",
       "heading": "Axis modes",
@@ -439,7 +447,7 @@
       "text": "The distribution chart has four axis modes: Auto — logarithmic when the pooled 1st–99th percentile range spans more than 20 times, otherwise linear. Linear — one linear axis for every series. Log — one logarithmic axis for every series. Per row — each series on its own linear axis. Use it when series are orders of magnitude apart: shapes become comparable, positions don't."
     },
     {
-      "id": 54,
+      "id": 55,
       "page": "nano‐bench‐view",
       "title": "Installation",
       "heading": "Theme",
@@ -447,7 +455,7 @@
       "text": "The page follows the operating system's light or dark theme. The switch in the header overrides it with Light or Dark; Auto returns to the system setting. The choice is saved in the browser."
     },
     {
-      "id": 55,
+      "id": 56,
       "page": "nano‐bench‐view",
       "title": "Installation",
       "heading": "Folder listings",
@@ -455,7 +463,7 @@
       "text": "A folder URL without an index.html file shows a directory listing: folders first, then files, with size and modification time. JSON files carry a view link into the viewer. The root lists at /?list, because / itself opens the viewer."
     },
     {
-      "id": 56,
+      "id": 57,
       "page": "nano‐bench‐view",
       "title": "Installation",
       "heading": "Example",
@@ -463,7 +471,7 @@
       "text": "npx nano-bench bench-strings-concat.js --json runs/before.json ...change the code... npx nano-bench bench-strings-concat.js --json runs/after.json npx nano-bench-view runs/before.json runs/after.json"
     },
     {
-      "id": 57,
+      "id": 58,
       "page": "nano‐watch",
       "title": "Usage",
       "heading": "Usage",
@@ -471,7 +479,7 @@
       "text": "nano-watch continuously benchmarks a single function, showing live statistics and memory usage."
     },
     {
-      "id": 58,
+      "id": 59,
       "page": "nano‐watch",
       "title": "Usage",
       "heading": "Usage",
@@ -479,7 +487,7 @@
       "text": "$ npx nano-watch --help Usage: nano-watch [options] [method] Continuously benchmark code. Arguments: file File to benchmark. If \"self\", prints its file name to stdout and exits method Method name to benchmark Options: -V, --version output the version number -m, --ms measurement time in milliseconds (default: 500) -i, --iterations number of iterations (default: Infinity) -e, --export name of the export (default: \"default\") --self print the file name to stdout and exit -h, --help display help for command --ms — measurement time in milliseconds. Default: 500. --iterations — number of samples. Default: Infinity. The table updates after each iteration. Stop with Ctrl + C . --export — name of the export to use. Default: default. --self — print the script path and exit (for Deno, Bun, etc.). The optional method argument selects a function from an object export (see nano-bench file format)."
     },
     {
-      "id": 59,
+      "id": 60,
       "page": "nano‐watch",
       "title": "Usage",
       "heading": "File format",
@@ -487,7 +495,7 @@
       "text": "nano-watch accepts the same file format as nano-bench. Without method, the export must be a function: export default n => { const a = 'a', b = 'b'; for (let i = 0; i < n; ++i) { const x = a + '-' + b; } };"
     },
     {
-      "id": 60,
+      "id": 61,
       "page": "nano‐watch",
       "title": "Usage",
       "heading": "Output",
@@ -495,7 +503,7 @@
       "text": "Prints a live-updating table, refreshed after each measurement (≥ --ms milliseconds). A bounded run (--iterations) ends with an explicit process.exit(0), so a module holding live handles (servers, watchers) can't keep a finished run alive. Example: nano-watch After calibrating the batch size (iterations per call), it displays: # — the iteration number. time — the time in milliseconds of the last iteration. Running statistics: mean — the mean value. stdDev — the standard deviation. median — the median value. skewness — the skewness. kurtosis — the kurtosis. - The excess kurtosis is used. op/s — the number of operations per second as an alternative representation of time values (time, mean, median). Memory-related data obtained with process.memoryUsage(): Used memory in bytes (heapUsed). Total memory in bytes (heapTotal). Resident set size in bytes (rss) — total physical memory used by the process. Live updates require a TTY output. If redirected to a file, only the final table is printed; use --iterations to limit the run."
     },
     {
-      "id": 61,
+      "id": 62,
       "page": "nano‐watch",
       "title": "Usage",
       "heading": "Deno, Bun, etc.",
