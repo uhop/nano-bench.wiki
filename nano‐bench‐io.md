@@ -28,12 +28,14 @@ Options:
   -V, --version                output the version number
   -w, --warmup <runs>          discarded warmup runs per function (omitted:
                                auto-detected; 0 disables detection) (default: 0)
-  --min-runs <runs>            minimum measured runs per function (default: 10)
+  --min-runs <runs>            minimum measured runs per function (default: 10,
+                               or 30 with --stable)
   -t, --budget <ms>            time budget per function in milliseconds
                                (default: 5000)
   -r, --runs <runs>            exact number of runs (overrides the stop policy)
   --stable <pct>               run until the median CI width is <= pct% of the
-                               median (overrides --budget)
+                               median at two checks in a row (overrides
+                               --budget)
   --max-runs <runs>            hard cap on measured runs (default: 1000)
   -c, --command                treat the arguments as shell commands to
                                benchmark, not a module file
@@ -76,8 +78,12 @@ Options:
   `--budget` (5000 ms); capped by `--max-runs` (1000).
 - `--runs` (`-r`) &mdash; an exact run count, overriding the stop policy.
 - `--stable <pct>` &mdash; adaptive: run until the bootstrap CI on the median is
-  &le; pct% of the median (checked every 10 runs after `--min-runs`; capped by
-  `--max-runs`).
+  &le; pct% of the median at two checks in a row. It checks every 10 runs from
+  `--min-runs`, which defaults to 30 with `--stable`, and `--max-runs` caps it.
+  Stopping on the first narrow CI picks runs that happened to cluster, so the
+  reported CI would miss the true median more often than α says. With the floor
+  and the second check, a 95% CI covered it in 90&ndash;96% of simulated runs. For the measurement, see
+  [Stopping on a stable CI](https://github.com/uhop/nano-bench/blob/main/dev-docs/stable-stopping.md).
 - `--warmup` (`-w`) &mdash; discarded warmup runs before measurement (fills
   caches, JIT, connections). When omitted, warmup is **auto-detected** after
   collection: a windowed rank screen drops leading runs that read
