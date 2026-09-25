@@ -78,11 +78,25 @@ file input opens results from the local computer; the browser reads them and upl
 
 A view shows these sections:
 
-- **Files** &mdash; source file, creation time, runtime, OS, CPU, and parameters of each file.
+- **Files** &mdash; source file, creation time, runtime, OS, CPU, and parameters of each file,
+  including a parameter value and a load mode.
 - **Warnings** &mdash; differences in environment, parameters, or function bodies across
   files, as in `nano-bench-compare`, and a note for a distribution that looks multimodal.
 - **Summary** &mdash; median, CI, spread, op/s, and batch size of each series, recomputed
   from the samples with the recorded seed. All rows share one time unit.
+- **Scaling** &mdash; when the files are runs of one
+  [parameterized file](./nano‐bench#parameterized-files), the median of every function at
+  every value.
+- **Load** &mdash; for a [nano-bench-io load run](./nano‐bench‐io#load), the calls and calls
+  per second of each function, and for an open loop the dropped calls, the median service time,
+  and the harness's start lag.
+- **Settle** &mdash; for a `nano-bench-io --settle` run, each pair's verdict with its ratio
+  CI.
+- **Metrics** &mdash; for a `nano-bench-io -M` run, the median per run of each system metric.
+- **Clusters** &mdash; for each distribution the dip test flags as multimodal, its clusters
+  from a kernel density estimate: weight, median with its CI, and range. A color swatch marks
+  each cluster, and the histogram colors the cluster's bars to match. The number of modes is a
+  heuristic.
 - **Distribution** &mdash; one histogram row per series, with the median as a line, the
   median's CI as a bar on top of it, and the spread shaded. Hold the pointer over a column to see its range and count.
 - **Significance** &mdash; the test, the effect size for a pair (or a matrix of them for three or more), and the pairwise matrix. Read
@@ -92,7 +106,7 @@ Several files are compared as in `nano-bench-compare`: same-named series pair ac
 
 ## Axis modes
 
-The distribution chart has four axis modes:
+The distribution chart has five modes:
 
 - **Auto** &mdash; logarithmic when the pooled 1st&ndash;99th percentile range spans more
   than 20 times, otherwise linear.
@@ -100,6 +114,11 @@ The distribution chart has four axis modes:
 - **Log** &mdash; one logarithmic axis for every series.
 - **Per row** &mdash; each series on its own linear axis. Use it when series are orders of
   magnitude apart: shapes become comparable, positions don't.
+- **Violin** &mdash; a smoothed density of each series, mirrored around its row and scaled to its
+  own peak, on one axis (logarithmic when Auto would be).
+
+The chosen mode is kept in the page URL (`axis=linear`, `log`, `rows`, or `violin`), so a
+shared link opens with it.
 
 ## Theme
 
@@ -110,8 +129,9 @@ saved in the browser.
 # Running benchmarks in a browser
 
 The same server runs [bench files](./nano‐bench) in the browser. The start page lists the bench
-files under the root, named `bench/bench-*.js` or `*.bench.js`. Select one to run it, or click
-**Open a bench file…** to run one from the local computer.
+files under the root, named `bench/bench-*.js` or `*.bench.js`. Select one to run it. To run a
+file from the local computer, click **Open a bench file…** or drop the file on the page. To run
+a few lines, paste them into **Paste bench code** and click **Run the pasted code**.
 
 A run proceeds as follows:
 
@@ -122,6 +142,14 @@ A run proceeds as follows:
    `nano-bench` does. A progress bar and a table of medians so far show the run.
 4. The results are saved to `nano-bench-results/<bench>-<browser>.json` under the root and open
    in the viewer. If saving fails, the page shows them with a download link.
+
+**Run each function in a cross-site frame** loads every function's iframe from the other
+loopback name: `127.0.0.1` for a page on `localhost`, and the other way round. A browser that
+isolates sites then gives each function its own process, so one function's garbage and JIT
+state stay away from another's. Chromium with site isolation and desktop Firefox do this
+(measured 2026-09-24); WebKit does not. The option needs the page on `localhost` or
+`127.0.0.1`; in a run URL it is `frames=cross`. The results record which kind of frame ran and
+whether the frames were cross-origin isolated.
 
 Keep the tab visible while it runs: the runner pauses while the tab is hidden and records how
 many times it paused. **Stop** ends the run early and keeps the samples taken so far.
@@ -148,7 +176,7 @@ the saved file.
 
 ## Limitations
 
-- A local bench file runs from a blob URL, so it can't import other local files. Bare imports
+- A local, dropped, or pasted bench file runs from a blob URL, so it can't import other local files. Bare imports
   resolve through the project's import map. To bench a file with relative imports, put it
   under the root.
 - Browsers expose no CPU time, so the contention warning of `nano-bench` isn't available.
