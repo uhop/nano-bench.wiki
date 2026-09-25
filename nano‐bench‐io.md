@@ -40,6 +40,14 @@ Options:
                                difference of at least pct% or rules one out, at
                                two checks in a row (overrides --budget)
   --max-runs <runs>            hard cap on measured runs (default: 1000)
+  --in-flight <n>              closed loop: keep n calls in flight for each load
+                               phase
+  --rate <r>                   open loop: start r calls per second, latency
+                               counted from each call's intended start
+  --phase <ms>                 load phase length in milliseconds (with
+                               --in-flight or --rate) (default: 1000)
+  --max-in-flight <n>          with --rate: calls allowed in flight; a call due
+                               past it is dropped (default: 1000)
   --order <order>              run order: one run of each function per round, or
                                each function in turn (choices: "interleaved",
                                "sequential", default: "interleaved")
@@ -170,6 +178,41 @@ export default {
 
 A [parameterized file](./nano‐bench#parameterized-files), a factory export plus `params`,
 works here too: each value runs in its own process, and a `Scaling:` table closes the run.
+
+# Load
+
+By default each function runs one call at a time. To measure under load, pick one of two
+loops:
+
+- `--in-flight N` &mdash; a **closed loop**: N calls are always running, and each finished call
+  starts the next one. Latency is each call's own duration. When the target slows down, the
+  loop slows its own arrivals too, so slow periods get fewer samples than they deserve (the
+  effect is called coordinated omission).
+- `--rate R` &mdash; an **open loop**: a call starts every 1/R seconds, whether or not earlier
+  calls have finished. Latency counts from when each call was _supposed_ to start, so a
+  backlog shows up in the tail. The time from the actual start (the service time) is kept
+  too. When `--max-in-flight` calls (default 1000) are still running, a call that falls due
+  is dropped and counted instead.
+
+Functions take turns in phases of `--phase` milliseconds (default 1000): each function gets
+`--budget` / `--phase` phases, rotated round by round (`--order interleaved`) or in turn
+(`--order sequential`). `--warmup N` discards the first N phases of each function.
+`prepare()` and `teardown()` run around each phase, and `--gc each` collects before each
+phase.
+
+After the summary table, a `Load:` table shows the calls and calls per second each function
+sustained; an open loop adds the dropped calls, the median service time, and the median
+start lag of the harness itself. Calls in one phase share the load, so the significance test
+compares per-phase medians. With two functions and too few phases for the test to reach
+&alpha;, a note says so.
+
+```bash
+npx nano-bench-io api-bench.js --in-flight 8             # 8 calls in flight, 5 phases of 1 s
+npx nano-bench-io api-bench.js --rate 200 -t 10000       # 200 calls/s, 10 phases each
+```
+
+Load can't be combined with `--runs`, `--min-runs`, `--max-runs`, `--stable`, `--settle`,
+`--isolate`, or `-M`. Commands (`-c`) work under load.
 
 # Command mode
 
