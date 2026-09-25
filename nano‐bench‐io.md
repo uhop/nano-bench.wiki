@@ -36,6 +36,9 @@ Options:
   --stable <pct>               run until the median CI width is <= pct% of the
                                median at two checks in a row (overrides
                                --budget)
+  --settle <pct>               run until every pair's median ratio CI shows a
+                               difference of at least pct% or rules one out, at
+                               two checks in a row (overrides --budget)
   --max-runs <runs>            hard cap on measured runs (default: 1000)
   --order <order>              run order: one run of each function per round, or
                                each function in turn (choices: "interleaved",
@@ -43,6 +46,9 @@ Options:
   --isolate                    measure each function in its own process
   --repeat <n>                 with --isolate: processes per function (default:
                                1)
+  --gc <mode>                  force a garbage collection: once after warmup, or
+                               before each run (choices: "none", "once", "each",
+                               default: "none")
   -c, --command                treat the arguments as shell commands to
                                benchmark, not a module file
   --prepare <cmd>              shell command run (untimed) before every run in
@@ -90,6 +96,20 @@ Options:
   reported CI would miss the true median more often than α says. With the floor
   and the second check, a 95% CI covered it in 90&ndash;96% of simulated runs. For the measurement, see
   [Stopping on a stable CI](https://github.com/uhop/nano-bench/blob/main/dev-docs/stable-stopping.md).
+- `--settle <pct>` &mdash; stop on the question instead of on precision: keep
+  running rounds until every pair of functions is settled against &plusmn;pct%
+  at two checks in a row. A pair is settled when the CI of the ratio of its
+  medians shows a difference of at least pct% either way, or shows that the
+  difference is smaller than that. A `Settle:` block then gives each pair's
+  verdict and ratio CI; when `--max-runs` stops the run first, a note names the
+  pairs still open, which usually means their difference sits near the
+  threshold. It needs two or more functions and interleaved order, and can't be
+  combined with `--runs`, `--stable`, or `--isolate`. Each pair's CI uses
+  `--alpha` on its own, without a correction for the number of pairs.
+- `--gc` &mdash; force a garbage collection: `once` after warmup, or `each`
+  before every run, after `prepare()` and outside the timed window. Not
+  available with `-c`, where a collection in nano-bench-io would not reach the
+  commands.
 - `--warmup` (`-w`) &mdash; discarded warmup runs before measurement (fills
   caches, JIT, connections). When omitted, warmup is **auto-detected** after
   collection: a windowed rank screen drops leading runs that read

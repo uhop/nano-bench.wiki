@@ -38,6 +38,9 @@ Options:
   --isolate                          measure each function in its own process
   --repeat <n>                       with --isolate: processes per function
                                      (default: 1)
+  --gc <mode>                        force a garbage collection: once before
+                                     sampling, or before each sample (choices:
+                                     "none", "once", "each", default: "none")
   -b, --bootstrap <bootstrap>        number of bootstrap samples (default: 1000)
   --seed <seed>                      bootstrap RNG seed (32-bit integer;
                                      default: random)
@@ -92,6 +95,11 @@ statistics options are ignored.
   [Separate processes](#separate-processes).
 - `--repeat` &mdash; with `--isolate`, the number of processes per function.
   Default: `1`.
+- `--gc` &mdash; force a garbage collection outside the timed window: `once`
+  before sampling, or `each` before every sample. Garbage left by one function,
+  or by the benchmark's own setup, can otherwise be collected during another
+  function's sample. Default: `none`. Node, Bun, and Deno each provide a
+  collector without extra flags; a runtime without one gets a note.
 - `--parallel` &mdash; for asynchronous functions, run each sample as a round of
   `n` calls started together. See [Concurrent calls](#concurrent-calls).
 
@@ -275,7 +283,8 @@ derived from the same rank sums, ties half-counted). Significance says a
 difference _exists_; the effect size says whether it is _big enough to care_. For **three or more**, it runs the
 [Kruskal-Wallis H test](https://en.wikipedia.org/wiki/Kruskal%E2%80%93Wallis_one-way_analysis_of_variance)
 omnibus and, if that is significant, a Conover-Iman pairwise post-hoc to find
-which pairs differ.
+which pairs differ. A second matrix then gives Cliff's &delta; for every pair with
+its magnitude label, whether or not the omnibus found a difference.
 
 Running many pairwise comparisons inflates the chance of a false "significant".
 `--correction` controls this family-wise error rate over the post-hoc pairs:

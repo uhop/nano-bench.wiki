@@ -85,7 +85,7 @@ A view shows these sections:
   from the samples with the recorded seed. All rows share one time unit.
 - **Distribution** &mdash; one histogram row per series, with the median as a line, the
   median's CI as a bar on top of it, and the spread shaded. Hold the pointer over a column to see its range and count.
-- **Significance** &mdash; the test, the effect size for a pair, and the pairwise matrix. Read
+- **Significance** &mdash; the test, the effect size for a pair (or a matrix of them for three or more), and the pairwise matrix. Read
   a row against a column: the row is faster or slower than the column.
 
 Several files are compared as in `nano-bench-compare`: same-named series pair across files.
