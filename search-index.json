@@ -116,7 +116,7 @@
       "title": "nano-benchmark",
       "heading": "Documentation",
       "anchor": "documentation",
-      "text": "CLI tools nano-watch — continuously benchmarks a single function, showing live statistics and memory usage. nano-bench — benchmarks and compares multiple functions, calculating confidence intervals and statistical significance. nano-bench-io — benchmarks slow (ms-scale) functions one call per run — distributions and tail percentiles (p90/p99), no batching. nano-bench-compare — views and compares saved results (JSON), recomputing significance from the raw samples — for before/after comparisons across runs. nano-bench-view — serves a browser viewer for saved results: distribution plots, summary, and significance. Background Concepts — background on the approach and the statistics behind it. Reference Release notes — full release history."
+      "text": "CLI tools nano-watch — continuously benchmarks a single function, showing live statistics and memory usage. nano-bench — benchmarks and compares multiple functions, calculating confidence intervals and statistical significance. nano-bench-io — benchmarks slow (ms-scale) functions one call per run — distributions and tail percentiles (p90/p99), no batching. nano-bench-compare — views and compares saved results (JSON), recomputing significance from the raw samples — for before/after comparisons across runs. nano-bench-view — serves a browser viewer for saved results: distribution plots, summary, and significance. The same page runs bench files in a browser. nano-bench-playwright and nano-bench-puppeteer — run a bench file in browsers from the command line and print the results. Background Concepts — background on the approach and the statistics behind it. Reference Release notes — full release history."
     },
     {
       "id": 14,
@@ -400,6 +400,86 @@
     },
     {
       "id": 49,
+      "page": "nano‐bench‐playwright",
+      "title": "Installation",
+      "heading": "Installation",
+      "anchor": "",
+      "text": "nano-bench-playwright runs a bench file in browsers that Playwright drives. It serves the browser runner on localhost, runs the file in each browser in turn, and prints each browser's results as nano-bench-compare does. Playwright's webkit is a WebKit build of Playwright's own, separate from Safari and Epiphany. To measure those engines, open the page in them."
+    },
+    {
+      "id": 50,
+      "page": "nano‐bench‐playwright",
+      "title": "Installation",
+      "heading": "Installation",
+      "anchor": "installation",
+      "text": "The driver and the server are optional peer dependencies. Install them next to nano-benchmark, together with the browsers: npm install --save-dev tape-six playwright npx playwright install chromium firefox webkit Without the driver or the server, the command prints the install command and exits with status 1. A browser that fails to launch is reported with the command that installs it."
+    },
+    {
+      "id": 51,
+      "page": "nano‐bench‐playwright",
+      "title": "Installation",
+      "heading": "Usage",
+      "anchor": "usage",
+      "text": "$ npx nano-bench-playwright --help Usage: nano-bench-playwright [options] Run a bench file in browsers driven by Playwright: one iframe per function, interleaved rounds. Results are saved under nano-bench-results/ in the root folder. Arguments: file bench file to run (must be inside the root folder) Options: -V, --version output the version number -b, --browser comma-separated browsers: chromium, firefox, webkit (default: \"chromium\") -m, --ms measurement time in milliseconds (default: 50) -s, --samples number of samples (default: 100) -e, --export name of the export (default: \"default\") -r, --root folder to serve (default: the current folder) --headed show the browser windows --timeout give up on a browser after this long (default: never) -v, --verbose show significance test statistics and critical values --histogram show a distribution histogram per function --no-emoji use ASCII fastest/slowest markers (F/S) instead of emoji -h, --help display help for command --browser — one or more browsers, separated by commas. The browsers are chromium (the default), firefox, and webkit. --ms — the measurement time of one sample, in milliseconds. --samples — the number of samples of each function. --export — the export that holds the functions. --root — the folder to serve. The bench file must be inside it, and bare imports resolve through its import map. --headed — show the browser windows instead of running headless. --timeout — give up on a browser after this many seconds. By default, a run has no time limit. --verbose, --histogram, and --no-emoji — passed to nano-bench-compare, which prints the results."
+    },
+    {
+      "id": 52,
+      "page": "nano‐bench‐playwright",
+      "title": "Installation",
+      "heading": "How a run works",
+      "anchor": "how-a-run-works",
+      "text": "The command starts the server on a free localhost port. The page is therefore cross-origin isolated, and its timer steps 5–20 s. For each browser, one after another, it opens the page, which runs every function in its own iframe in interleaved rounds. Browsers run one at a time, because parallel runs share cores and the turbo budget and bias each other. On a terminal, a progress bar follows the run. The page saves its results to nano-bench-results/ - .json under the root, and the command prints them. At the end, the command lists the saved files. The exit status is 1 when a browser failed to launch, the run reported an error, or the timeout expired. To compare the browsers with each other, pass the saved files to nano-bench-compare. Functions with the same name pair across files."
+    },
+    {
+      "id": 53,
+      "page": "nano‐bench‐playwright",
+      "title": "Installation",
+      "heading": "Examples",
+      "anchor": "examples",
+      "text": "npx nano-bench-playwright bench/bench-sort.js npx nano-bench-playwright bench/bench-sort.js -b chromium,firefox,webkit -s 50 npx nano-bench-compare nano-bench-results/bench-sort-.json"
+    },
+    {
+      "id": 54,
+      "page": "nano‐bench‐puppeteer",
+      "title": "Installation",
+      "heading": "Installation",
+      "anchor": "",
+      "text": "nano-bench-puppeteer runs a bench file in browsers that Puppeteer drives. It serves the browser runner on localhost, runs the file in each browser in turn, and prints each browser's results as nano-bench-compare does. It works like nano-bench-playwright with a different driver and browser set."
+    },
+    {
+      "id": 55,
+      "page": "nano‐bench‐puppeteer",
+      "title": "Installation",
+      "heading": "Installation",
+      "anchor": "installation",
+      "text": "The driver and the server are optional peer dependencies. Install them next to nano-benchmark, together with the browsers: npm install --save-dev tape-six puppeteer npx puppeteer browsers install chrome npx puppeteer browsers install firefox Without the driver or the server, the command prints the install command and exits with status 1. A browser that fails to launch is reported with the command that installs it."
+    },
+    {
+      "id": 56,
+      "page": "nano‐bench‐puppeteer",
+      "title": "Installation",
+      "heading": "Usage",
+      "anchor": "usage",
+      "text": "$ npx nano-bench-puppeteer --help Usage: nano-bench-puppeteer [options] Run a bench file in browsers driven by Puppeteer: one iframe per function, interleaved rounds. Results are saved under nano-bench-results/ in the root folder. Arguments: file bench file to run (must be inside the root folder) Options: -V, --version output the version number -b, --browser comma-separated browsers: chrome, firefox (default: \"chrome\") -m, --ms measurement time in milliseconds (default: 50) -s, --samples number of samples (default: 100) -e, --export name of the export (default: \"default\") -r, --root folder to serve (default: the current folder) --headed show the browser windows --timeout give up on a browser after this long (default: never) -v, --verbose show significance test statistics and critical values --histogram show a distribution histogram per function --no-emoji use ASCII fastest/slowest markers (F/S) instead of emoji -h, --help display help for command --browser — one or more browsers, separated by commas. The browsers are chrome (the default) and firefox. --ms — the measurement time of one sample, in milliseconds. --samples — the number of samples of each function. --export — the export that holds the functions. --root — the folder to serve. The bench file must be inside it, and bare imports resolve through its import map. --headed — show the browser windows instead of running headless. --timeout — give up on a browser after this many seconds. By default, a run has no time limit. --verbose, --histogram, and --no-emoji — passed to nano-bench-compare, which prints the results."
+    },
+    {
+      "id": 57,
+      "page": "nano‐bench‐puppeteer",
+      "title": "Installation",
+      "heading": "How a run works",
+      "anchor": "how-a-run-works",
+      "text": "The command starts the server on a free localhost port. The page is therefore cross-origin isolated, and its timer steps 5–20 s. For each browser, one after another, it opens the page, which runs every function in its own iframe in interleaved rounds. Browsers run one at a time, because parallel runs share cores and the turbo budget and bias each other. On a terminal, a progress bar follows the run. The page saves its results to nano-bench-results/ - .json under the root, and the command prints them. At the end, the command lists the saved files. The exit status is 1 when a browser failed to launch, the run reported an error, or the timeout expired. To compare the browsers with each other, pass the saved files to nano-bench-compare. Functions with the same name pair across files."
+    },
+    {
+      "id": 58,
+      "page": "nano‐bench‐puppeteer",
+      "title": "Installation",
+      "heading": "Examples",
+      "anchor": "examples",
+      "text": "npx nano-bench-puppeteer bench/bench-sort.js npx nano-bench-puppeteer bench/bench-sort.js -b chrome,firefox -s 50"
+    },
+    {
+      "id": 59,
       "page": "nano‐bench‐view",
       "title": "Installation",
       "heading": "Installation",
@@ -407,7 +487,7 @@
       "text": "nano-bench-view serves a browser viewer for saved nano-bench results JSON files. The viewer plots each function's sample distribution and repeats the summary, the comparability warnings, and the significance matrix of nano-bench-compare, computed by the same code from the same saved samples. [!WARNING] The server is a development tool. It isn't hardened and isn't meant for general web serving: it serves every file under the root folder, without authentication, to anyone who can reach it, and anyone who can reach it can write results files under nano-bench-results/. You are responsible for its security, and outside localhost you are on your own."
     },
     {
-      "id": 50,
+      "id": 60,
       "page": "nano‐bench‐view",
       "title": "Installation",
       "heading": "Installation",
@@ -415,7 +495,7 @@
       "text": "The server comes from tape-six, an optional peer dependency. Install it next to nano-benchmark: npm install --save-dev tape-six Without it, nano-bench-view prints that install command and exits with status 1."
     },
     {
-      "id": 51,
+      "id": 61,
       "page": "nano‐bench‐view",
       "title": "Installation",
       "heading": "Usage",
@@ -423,7 +503,7 @@
       "text": "$ npx nano-bench-view --help Usage: nano-bench-view [options] [files...] Serve a browser viewer for nano-bench results JSON files found under the root folder. Arguments: files results files to open directly (must be inside the root folder) Options: -V, --version output the version number -r, --root root folder to serve and search for results (default: the current folder) --host interface to listen on (default: \"localhost\") -p, --port port to listen on (default: 3000) --show-dot-files show dot-files in folder listings --trace log every request -h, --help display help for command The server is a development tool: it is not hardened and must not serve the open web. You are responsible for its security; outside localhost, you are on your own. files — results files to open directly. The printed viewer URL carries one ?view= parameter for each file. --root — the folder to serve. The viewer lists every nano-bench results file under it, skipping dot-folders and nodemodules. --host — the interface to listen on. Anything other than localhost, 127.0.0.1, or ::1 exposes the server beyond this machine and prints a warning at startup. --port — the port. If it is in use, the command says so; pick another one. --show-dot-files — list dot-files in folder listings. --trace — log every request."
     },
     {
-      "id": 52,
+      "id": 62,
       "page": "nano‐bench‐view",
       "title": "Installation",
       "heading": "Remote machines",
@@ -431,7 +511,7 @@
       "text": "When the results live on another machine, run nano-bench-view there and forward its port over SSH instead of listening on a public interface: ssh -L 3000:localhost:3000 HOST npx nano-bench-view Replace HOST with the remote machine. Then open http://localhost:3000/ in a local browser."
     },
     {
-      "id": 53,
+      "id": 63,
       "page": "nano‐bench‐view",
       "title": "Installation",
       "heading": "The viewer",
@@ -439,7 +519,7 @@
       "text": "The root URL opens the results picker. It lists the result files on the server with their series, creation time, and runtime. Select one file to view it, or several to compare them. A file input opens results from the local computer; the browser reads them and uploads nothing. A view shows these sections: Files — source file, creation time, runtime, OS, CPU, and parameters of each file. Warnings — differences in environment, parameters, or function bodies across files, as in nano-bench-compare, and a note for a distribution that looks multimodal. Summary — median, CI, spread, op/s, and batch size of each series, recomputed from the samples with the recorded seed. All rows share one time unit. Distribution — one histogram row per series, with the median as a line, the median's CI as a bar on top of it, and the spread shaded. Hold the pointer over a column to see its range and count. Significance — the test, the effect size for a pair, and the pairwise matrix. Read a row against a column: the row is faster or slower than the column. Several files are compared as in nano-bench-compare: same-named series pair across files."
     },
     {
-      "id": 54,
+      "id": 64,
       "page": "nano‐bench‐view",
       "title": "Installation",
       "heading": "Axis modes",
@@ -447,7 +527,7 @@
       "text": "The distribution chart has four axis modes: Auto — logarithmic when the pooled 1st–99th percentile range spans more than 20 times, otherwise linear. Linear — one linear axis for every series. Log — one logarithmic axis for every series. Per row — each series on its own linear axis. Use it when series are orders of magnitude apart: shapes become comparable, positions don't."
     },
     {
-      "id": 55,
+      "id": 65,
       "page": "nano‐bench‐view",
       "title": "Installation",
       "heading": "Theme",
@@ -455,7 +535,7 @@
       "text": "The page follows the operating system's light or dark theme. The switch in the header overrides it with Light or Dark; Auto returns to the system setting. The choice is saved in the browser."
     },
     {
-      "id": 56,
+      "id": 66,
       "page": "nano‐bench‐view",
       "title": "Installation",
       "heading": "Running benchmarks in a browser",
@@ -463,7 +543,7 @@
       "text": "The same server runs bench files in the browser. The start page lists the bench files under the root, named bench/bench-.js or .bench.js. Select one to run it, or click Open a bench file… to run one from the local computer. A run proceeds as follows: Each function loads in its own iframe, with its own global object and module instance. The iframes share the tab's thread and heap. Each function is calibrated to 50 ms per sample. The runner takes one sample of each function per round, rotating which one goes first, as nano-bench does. A progress bar and a table of medians so far show the run. The results are saved to nano-bench-results/ - .json under the root and open in the viewer. If saving fails, the page shows them with a download link. Keep the tab visible while it runs: the runner pauses while the tab is hidden and records how many times it paused. Stop ends the run early and keeps the samples taken so far. To change the sample length or count, add ms or samples to the run URL. To run a named export other than default, add export: http://localhost:3000/--nano-bench/web-app/?run=bench/bench-sort.js&samples=50"
     },
     {
-      "id": 57,
+      "id": 67,
       "page": "nano‐bench‐view",
       "title": "Installation",
       "heading": "Timer precision",
@@ -471,15 +551,15 @@
       "text": "The server sends every page with the headers that make it cross-origin isolated. Isolation gives performance.now() a step of 5 s in Chromium and 20 s in Firefox and Playwright's WebKit, instead of 100 s or 1 ms (measured 2026-09-24). The results record whether the page was isolated and the step it measured. Browsers isolate a page only when it comes over HTTPS or from localhost. To run benchmarks on a remote machine, open the page through an SSH tunnel, as described in Remote machines. Opened as http://HOST:3000/, the run still works, but the page shows a warning with the timer step, and the viewer and nano-bench-compare repeat it for the saved file."
     },
     {
-      "id": 58,
+      "id": 68,
       "page": "nano‐bench‐view",
       "title": "Installation",
       "heading": "Limitations",
       "anchor": "limitations",
-      "text": "A local bench file runs from a blob URL, so it can't import other local files. Bare imports resolve through the project's import map. To bench a file with relative imports, put it under the root. Browsers expose no CPU time, so the contention warning of nano-bench isn't available. Automated runs in several browsers aren't built yet."
+      "text": "A local bench file runs from a blob URL, so it can't import other local files. Bare imports resolve through the project's import map. To bench a file with relative imports, put it under the root. Browsers expose no CPU time, so the contention warning of nano-bench isn't available. To run the page from the command line, use nano-bench-playwright or nano-bench-puppeteer."
     },
     {
-      "id": 59,
+      "id": 69,
       "page": "nano‐bench‐view",
       "title": "Installation",
       "heading": "Folder listings",
@@ -487,7 +567,7 @@
       "text": "A folder URL without an index.html file shows a directory listing: folders first, then files, with size and modification time. JSON files carry a view link into the viewer. The root lists at /?list, because / itself opens the viewer."
     },
     {
-      "id": 60,
+      "id": 70,
       "page": "nano‐bench‐view",
       "title": "Installation",
       "heading": "Example",
@@ -495,7 +575,7 @@
       "text": "npx nano-bench bench-strings-concat.js --json runs/before.json ...change the code... npx nano-bench bench-strings-concat.js --json runs/after.json npx nano-bench-view runs/before.json runs/after.json"
     },
     {
-      "id": 61,
+      "id": 71,
       "page": "nano‐watch",
       "title": "Usage",
       "heading": "Usage",
@@ -503,7 +583,7 @@
       "text": "nano-watch continuously benchmarks a single function, showing live statistics and memory usage."
     },
     {
-      "id": 62,
+      "id": 72,
       "page": "nano‐watch",
       "title": "Usage",
       "heading": "Usage",
@@ -511,7 +591,7 @@
       "text": "$ npx nano-watch --help Usage: nano-watch [options] [method] Continuously benchmark code. Arguments: file File to benchmark. If \"self\", prints its file name to stdout and exits method Method name to benchmark Options: -V, --version output the version number -m, --ms measurement time in milliseconds (default: 500) -i, --iterations number of iterations (default: Infinity) -e, --export name of the export (default: \"default\") --self print the file name to stdout and exit -h, --help display help for command --ms — measurement time in milliseconds. Default: 500. --iterations — number of samples. Default: Infinity. The table updates after each iteration. Stop with Ctrl + C . --export — name of the export to use. Default: default. --self — print the script path and exit (for Deno, Bun, etc.). The optional method argument selects a function from an object export (see nano-bench file format)."
     },
     {
-      "id": 63,
+      "id": 73,
       "page": "nano‐watch",
       "title": "Usage",
       "heading": "File format",
@@ -519,7 +599,7 @@
       "text": "nano-watch accepts the same file format as nano-bench. Without method, the export must be a function: export default n => { const a = 'a', b = 'b'; for (let i = 0; i < n; ++i) { const x = a + '-' + b; } };"
     },
     {
-      "id": 64,
+      "id": 74,
       "page": "nano‐watch",
       "title": "Usage",
       "heading": "Output",
@@ -527,7 +607,7 @@
       "text": "Prints a live-updating table, refreshed after each measurement (≥ --ms milliseconds). A bounded run (--iterations) ends with an explicit process.exit(0), so a module holding live handles (servers, watchers) can't keep a finished run alive. Example: nano-watch After calibrating the batch size (iterations per call), it displays: # — the iteration number. time — the time in milliseconds of the last iteration. Running statistics: mean — the mean value. stdDev — the standard deviation. median — the median value. skewness — the skewness. kurtosis — the kurtosis. - The excess kurtosis is used. op/s — the number of operations per second as an alternative representation of time values (time, mean, median). Memory-related data obtained with process.memoryUsage(): Used memory in bytes (heapUsed). Total memory in bytes (heapTotal). Resident set size in bytes (rss) — total physical memory used by the process. Live updates require a TTY output. If redirected to a file, only the final table is printed; use --iterations to limit the run."
     },
     {
-      "id": 65,
+      "id": 75,
       "page": "nano‐watch",
       "title": "Usage",
       "heading": "Deno, Bun, etc.",

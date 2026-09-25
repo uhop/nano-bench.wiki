@@ -11,6 +11,8 @@
 - [nano-bench-io](nano‐bench‐io)
 - [nano-bench-compare](nano‐bench‐compare)
 - [nano-bench-view](nano‐bench‐view)
+- [nano-bench-playwright](nano‐bench‐playwright)
+- [nano-bench-puppeteer](nano‐bench‐puppeteer)
 
 **Background**
 

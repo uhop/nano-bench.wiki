@@ -30,7 +30,10 @@ with nonparametric statistics and significance testing.
   results (JSON), recomputing significance from the raw samples &mdash; for
   before/after comparisons across runs.
 - [nano-bench-view](nano‐bench‐view) &mdash; serves a browser viewer for saved results:
-  distribution plots, summary, and significance.
+  distribution plots, summary, and significance. The same page runs bench files in a browser.
+- [nano-bench-playwright](nano‐bench‐playwright) and
+  [nano-bench-puppeteer](nano‐bench‐puppeteer) &mdash; run a bench file in browsers from the
+  command line and print the results.
 
 **Background**
 

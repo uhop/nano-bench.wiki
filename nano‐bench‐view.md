@@ -152,7 +152,8 @@ the saved file.
   resolve through the project's import map. To bench a file with relative imports, put it
   under the root.
 - Browsers expose no CPU time, so the contention warning of `nano-bench` isn't available.
-- Automated runs in several browsers aren't built yet.
+- To run the page from the command line, use [nano-bench-playwright](./nano‐bench‐playwright)
+  or [nano-bench-puppeteer](./nano‐bench‐puppeteer).
 
 # Folder listings
 
