@@ -188,6 +188,14 @@ or a slow path, so the median describes only the fast clump; measure such code
 with [nano-bench-io](nano‐bench‐io), which times one call per run and reports the
 tail.
 
+A contention warning (`N of M samples were preempted`) names a common cause: for
+each sample of a synchronous function, `nano-bench` compares the CPU time its
+thread used with the elapsed time, and a sample that got less than 90% of it was
+preempted by another program. The warning appears when 10% or more of a
+function's samples were; rerun when the machine is quiet. It can't see slowdowns
+that don't take the CPU away, such as a busy sibling hyperthread, and it doesn't
+apply to async functions or `--parallel`.
+
 When two or more functions are measured, a `Significance:` line names the test
 (Mann-Whitney U for two functions, Kruskal-Wallis H for three or more), the
 &alpha;, and the post-hoc method and correction. If the difference is
