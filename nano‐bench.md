@@ -29,7 +29,8 @@ Options:
                                      (choices: "none", "holm", "bonferroni",
                                      default: "holm")
   -s, --samples <samples>            number of samples (default: 100)
-  -p, --parallel                     collect samples in parallel
+  -p, --parallel <n>                 rounds of n concurrent calls, for
+                                     asynchronous functions (-s counts rounds)
   --order <order>                    sample order: one sample of each function
                                      per round, or each function in turn
                                      (choices: "interleaved", "sequential",
@@ -91,9 +92,8 @@ statistics options are ignored.
   [Separate processes](#separate-processes).
 - `--repeat` &mdash; with `--isolate`, the number of processes per function.
   Default: `1`.
-- `--parallel` &mdash; start all samples of a function at once, to measure an
-  asynchronous operation with others in flight. It changes what is measured, so
-  don't use it to finish a run faster. Can't be combined with `--order`.
+- `--parallel` &mdash; for asynchronous functions, run each sample as a round of
+  `n` calls started together. See [Concurrent calls](#concurrent-calls).
 
 **Statistics** (see [Concepts](./Concepts#statistics)):
 
@@ -233,6 +233,28 @@ The results file records `params.isolate`, `params.repeat`, and each function's
 per-process test from them. Each extra process costs roughly its startup (about
 0.15 seconds on Node.js) plus its samples. `--isolate` can't be combined with
 `--parallel`.
+
+# Concurrent calls
+
+`--parallel N` measures an asynchronous function with neighbors in flight, such
+as a request handler or a cache lookup under load. Each sample becomes a round
+of `N` calls started together; the round ends when all of them settle, and the
+next one starts after a 5&nbsp;ms window. `--samples` counts rounds, so the
+following command records 1,000 latencies for each function:
+
+```bash
+npx nano-bench bench-cache.js --parallel 10 --samples 100
+```
+
+Every latency runs from a call's start to its settling, and the summary table
+describes all of them. Calls in one round share the load, so they aren't
+independent samples: the significance test compares one median per round, and
+the output says so. Functions still take turns round by round, as `--order`
+sets.
+
+For a synchronous function, `--parallel` only runs the calls of a round one
+after another. The option also changes what is measured, so don't use it to
+finish a run faster. It can't be combined with `--isolate`.
 
 # Significance and correction
 
