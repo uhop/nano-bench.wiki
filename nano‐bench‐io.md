@@ -37,6 +37,12 @@ Options:
                                median at two checks in a row (overrides
                                --budget)
   --max-runs <runs>            hard cap on measured runs (default: 1000)
+  --order <order>              run order: one run of each function per round, or
+                               each function in turn (choices: "interleaved",
+                               "sequential", default: "interleaved")
+  --isolate                    measure each function in its own process
+  --repeat <n>                 with --isolate: processes per function (default:
+                               1)
   -c, --command                treat the arguments as shell commands to
                                benchmark, not a module file
   --prepare <cmd>              shell command run (untimed) before every run in
@@ -72,7 +78,7 @@ Options:
   -h, --help                   display help for command
 ```
 
-**Run policy** (per function):
+**Run policy** (per function; see **Run order** below for how it counts rounds):
 
 - Default &mdash; keep running while runs &lt; `--min-runs` (10) _or_ elapsed &lt;
   `--budget` (5000 ms); capped by `--max-runs` (1000).
@@ -90,6 +96,27 @@ Options:
   significantly slower than the rest (capped at a quarter of the runs) and a
   note reports the count &mdash; pin it with `--warmup N` or keep everything
   with `--warmup 0`. An explicit flag always disables detection.
+
+**Run order:**
+
+- `--order interleaved` (the default) &mdash; each round runs every function
+  once, rotating which goes first, so drift over a long run lands on every
+  function alike. The stop policy counts rounds: `--runs`, `--min-runs`, and
+  `--max-runs` are rounds, the budget is `--budget` times the number of
+  functions for the whole loop, a `--stable` check passes only when every
+  function meets the target, and `--warmup N` discards N rounds. Warmup
+  detection still reads each function's own runs.
+- `--order sequential` &mdash; each function's runs in turn, each with its own
+  policy.
+- `--isolate` &mdash; each function runs its whole policy in its own process, so
+  no function's allocations or collections reach another, and `-M` metrics
+  belong to that function's process alone. Every run is kept; warmup detection
+  runs per process. Not available with `-c`, where every command already runs
+  in its own process.
+- `--repeat N` &mdash; with `--isolate`, N processes per function, started in
+  `--order` order. With N above 1 the significance test compares per-process
+  medians, and a line reports which function had the fastest median in each
+  round of processes.
 
 The remaining options behave exactly as in [nano-bench](nano‐bench).
 

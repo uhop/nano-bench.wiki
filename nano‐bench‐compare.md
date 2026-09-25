@@ -77,7 +77,7 @@ across the files:
   reproduces the original in-run table.
 
 When every series in a comparison was measured in more than one process
-(`nano-bench --isolate --repeat N`, recorded as `processSizes`), the test compares
+(`nano-bench --isolate --repeat N` or `nano-bench-io --isolate --repeat N`, recorded as `processSizes`), the test compares
 per-process medians instead of the samples, as the original run did.
 
 ```bash
