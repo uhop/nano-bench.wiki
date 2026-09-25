@@ -404,7 +404,7 @@
       "title": "Installation",
       "heading": "Installation",
       "anchor": "",
-      "text": "nano-bench-view serves a browser viewer for saved nano-bench results JSON files. The viewer plots each function's sample distribution and repeats the summary, the comparability warnings, and the significance matrix of nano-bench-compare, computed by the same code from the same saved samples. [!WARNING] The server is a development tool. It isn't hardened and isn't meant for general web serving: it serves every file under the root folder, without authentication, to anyone who can reach it. You are responsible for its security, and outside localhost you are on your own."
+      "text": "nano-bench-view serves a browser viewer for saved nano-bench results JSON files. The viewer plots each function's sample distribution and repeats the summary, the comparability warnings, and the significance matrix of nano-bench-compare, computed by the same code from the same saved samples. [!WARNING] The server is a development tool. It isn't hardened and isn't meant for general web serving: it serves every file under the root folder, without authentication, to anyone who can reach it, and anyone who can reach it can write results files under nano-bench-results/. You are responsible for its security, and outside localhost you are on your own."
     },
     {
       "id": 50,
@@ -458,12 +458,36 @@
       "id": 56,
       "page": "nano‐bench‐view",
       "title": "Installation",
+      "heading": "Running benchmarks in a browser",
+      "anchor": "running-benchmarks-in-a-browser",
+      "text": "The same server runs bench files in the browser. The start page lists the bench files under the root, named bench/bench-.js or .bench.js. Select one to run it, or click Open a bench file… to run one from the local computer. A run proceeds as follows: Each function loads in its own iframe, with its own global object and module instance. The iframes share the tab's thread and heap. Each function is calibrated to 50 ms per sample. The runner takes one sample of each function per round, rotating which one goes first, as nano-bench does. A progress bar and a table of medians so far show the run. The results are saved to nano-bench-results/ - .json under the root and open in the viewer. If saving fails, the page shows them with a download link. Keep the tab visible while it runs: the runner pauses while the tab is hidden and records how many times it paused. Stop ends the run early and keeps the samples taken so far. To change the sample length or count, add ms or samples to the run URL. To run a named export other than default, add export: http://localhost:3000/--nano-bench/web-app/?run=bench/bench-sort.js&samples=50"
+    },
+    {
+      "id": 57,
+      "page": "nano‐bench‐view",
+      "title": "Installation",
+      "heading": "Timer precision",
+      "anchor": "timer-precision",
+      "text": "The server sends every page with the headers that make it cross-origin isolated. Isolation gives performance.now() a step of 5 s in Chromium and 20 s in Firefox and Playwright's WebKit, instead of 100 s or 1 ms (measured 2026-09-24). The results record whether the page was isolated and the step it measured."
+    },
+    {
+      "id": 58,
+      "page": "nano‐bench‐view",
+      "title": "Installation",
+      "heading": "Limitations",
+      "anchor": "limitations",
+      "text": "A local bench file runs from a blob URL, so it can't import other local files. Bare imports resolve through the project's import map. To bench a file with relative imports, put it under the root. Browsers expose no CPU time, so the contention warning of nano-bench isn't available. Automated runs in several browsers aren't built yet."
+    },
+    {
+      "id": 59,
+      "page": "nano‐bench‐view",
+      "title": "Installation",
       "heading": "Folder listings",
       "anchor": "folder-listings",
       "text": "A folder URL without an index.html file shows a directory listing: folders first, then files, with size and modification time. JSON files carry a view link into the viewer. The root lists at /?list, because / itself opens the viewer."
     },
     {
-      "id": 57,
+      "id": 60,
       "page": "nano‐bench‐view",
       "title": "Installation",
       "heading": "Example",
@@ -471,7 +495,7 @@
       "text": "npx nano-bench bench-strings-concat.js --json runs/before.json ...change the code... npx nano-bench bench-strings-concat.js --json runs/after.json npx nano-bench-view runs/before.json runs/after.json"
     },
     {
-      "id": 58,
+      "id": 61,
       "page": "nano‐watch",
       "title": "Usage",
       "heading": "Usage",
@@ -479,7 +503,7 @@
       "text": "nano-watch continuously benchmarks a single function, showing live statistics and memory usage."
     },
     {
-      "id": 59,
+      "id": 62,
       "page": "nano‐watch",
       "title": "Usage",
       "heading": "Usage",
@@ -487,7 +511,7 @@
       "text": "$ npx nano-watch --help Usage: nano-watch [options] [method] Continuously benchmark code. Arguments: file File to benchmark. If \"self\", prints its file name to stdout and exits method Method name to benchmark Options: -V, --version output the version number -m, --ms measurement time in milliseconds (default: 500) -i, --iterations number of iterations (default: Infinity) -e, --export name of the export (default: \"default\") --self print the file name to stdout and exit -h, --help display help for command --ms — measurement time in milliseconds. Default: 500. --iterations — number of samples. Default: Infinity. The table updates after each iteration. Stop with Ctrl + C . --export — name of the export to use. Default: default. --self — print the script path and exit (for Deno, Bun, etc.). The optional method argument selects a function from an object export (see nano-bench file format)."
     },
     {
-      "id": 60,
+      "id": 63,
       "page": "nano‐watch",
       "title": "Usage",
       "heading": "File format",
@@ -495,7 +519,7 @@
       "text": "nano-watch accepts the same file format as nano-bench. Without method, the export must be a function: export default n => { const a = 'a', b = 'b'; for (let i = 0; i < n; ++i) { const x = a + '-' + b; } };"
     },
     {
-      "id": 61,
+      "id": 64,
       "page": "nano‐watch",
       "title": "Usage",
       "heading": "Output",
@@ -503,7 +527,7 @@
       "text": "Prints a live-updating table, refreshed after each measurement (≥ --ms milliseconds). A bounded run (--iterations) ends with an explicit process.exit(0), so a module holding live handles (servers, watchers) can't keep a finished run alive. Example: nano-watch After calibrating the batch size (iterations per call), it displays: # — the iteration number. time — the time in milliseconds of the last iteration. Running statistics: mean — the mean value. stdDev — the standard deviation. median — the median value. skewness — the skewness. kurtosis — the kurtosis. - The excess kurtosis is used. op/s — the number of operations per second as an alternative representation of time values (time, mean, median). Memory-related data obtained with process.memoryUsage(): Used memory in bytes (heapUsed). Total memory in bytes (heapTotal). Resident set size in bytes (rss) — total physical memory used by the process. Live updates require a TTY output. If redirected to a file, only the final table is printed; use --iterations to limit the run."
     },
     {
-      "id": 62,
+      "id": 65,
       "page": "nano‐watch",
       "title": "Usage",
       "heading": "Deno, Bun, etc.",

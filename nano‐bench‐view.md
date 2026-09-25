@@ -7,7 +7,8 @@ samples.
 > [!WARNING]
 > The server is a development tool. It isn't hardened and isn't meant for general web serving:
 > it serves every file under the root folder, without authentication, to anyone who can reach
-> it. You are responsible for its security, and outside `localhost` you are on your own.
+> it, and anyone who can reach it can write results files under `nano-bench-results/`. You are
+> responsible for its security, and outside `localhost` you are on your own.
 
 # Installation
 
@@ -105,6 +106,47 @@ The distribution chart has four axis modes:
 The page follows the operating system's light or dark theme. The switch in the header
 overrides it with **Light** or **Dark**; **Auto** returns to the system setting. The choice is
 saved in the browser.
+
+# Running benchmarks in a browser
+
+The same server runs [bench files](./nano‐bench) in the browser. The start page lists the bench
+files under the root, named `bench/bench-*.js` or `*.bench.js`. Select one to run it, or click
+**Open a bench file…** to run one from the local computer.
+
+A run proceeds as follows:
+
+1. Each function loads in its own iframe, with its own global object and module instance. The
+   iframes share the tab's thread and heap.
+2. Each function is calibrated to 50&nbsp;ms per sample.
+3. The runner takes one sample of each function per round, rotating which one goes first, as
+   `nano-bench` does. A progress bar and a table of medians so far show the run.
+4. The results are saved to `nano-bench-results/<bench>-<browser>.json` under the root and open
+   in the viewer. If saving fails, the page shows them with a download link.
+
+Keep the tab visible while it runs: the runner pauses while the tab is hidden and records how
+many times it paused. **Stop** ends the run early and keeps the samples taken so far.
+
+To change the sample length or count, add `ms` or `samples` to the run URL. To run a named
+export other than `default`, add `export`:
+
+```txt
+http://localhost:3000/--nano-bench/web-app/?run=bench/bench-sort.js&samples=50
+```
+
+## Timer precision
+
+The server sends every page with the headers that make it cross-origin isolated. Isolation
+gives `performance.now()` a step of 5&nbsp;&micro;s in Chromium and 20&nbsp;&micro;s in Firefox
+and Playwright's WebKit, instead of 100&nbsp;&micro;s or 1&nbsp;ms (measured 2026-09-24). The results record whether the page was
+isolated and the step it measured.
+
+## Limitations
+
+- A local bench file runs from a blob URL, so it can't import other local files. Bare imports
+  resolve through the project's import map. To bench a file with relative imports, put it
+  under the root.
+- Browsers expose no CPU time, so the contention warning of `nano-bench` isn't available.
+- Automated runs in several browsers aren't built yet.
 
 # Folder listings
 
