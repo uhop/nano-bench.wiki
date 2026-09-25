@@ -140,6 +140,12 @@ gives `performance.now()` a step of 5&nbsp;&micro;s in Chromium and 20&nbsp;&mic
 and Playwright's WebKit, instead of 100&nbsp;&micro;s or 1&nbsp;ms (measured 2026-09-24). The results record whether the page was
 isolated and the step it measured.
 
+Browsers isolate a page only when it comes over HTTPS or from `localhost`. To run benchmarks on
+a remote machine, open the page through an SSH tunnel, as described in
+[Remote machines](#remote-machines). Opened as `http://HOST:3000/`, the run still works, but the
+page shows a warning with the timer step, and the viewer and `nano-bench-compare` repeat it for
+the saved file.
+
 ## Limitations
 
 - A local bench file runs from a blob URL, so it can't import other local files. Bare imports

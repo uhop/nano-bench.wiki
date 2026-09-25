@@ -468,7 +468,7 @@
       "title": "Installation",
       "heading": "Timer precision",
       "anchor": "timer-precision",
-      "text": "The server sends every page with the headers that make it cross-origin isolated. Isolation gives performance.now() a step of 5 s in Chromium and 20 s in Firefox and Playwright's WebKit, instead of 100 s or 1 ms (measured 2026-09-24). The results record whether the page was isolated and the step it measured."
+      "text": "The server sends every page with the headers that make it cross-origin isolated. Isolation gives performance.now() a step of 5 s in Chromium and 20 s in Firefox and Playwright's WebKit, instead of 100 s or 1 ms (measured 2026-09-24). The results record whether the page was isolated and the step it measured. Browsers isolate a page only when it comes over HTTPS or from localhost. To run benchmarks on a remote machine, open the page through an SSH tunnel, as described in Remote machines. Opened as http://HOST:3000/, the run still works, but the page shows a warning with the timer step, and the viewer and nano-bench-compare repeat it for the saved file."
     },
     {
       "id": 58,
