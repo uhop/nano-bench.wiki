@@ -196,6 +196,12 @@ function's samples were; rerun when the machine is quiet. It can't see slowdowns
 that don't take the CPU away, such as a busy sibling hyperthread, and it doesn't
 apply to async functions or `--parallel`.
 
+Those slowdowns are large, so run one benchmark at a time. On a 2-core, 4-thread
+laptop CPU, two concurrent copies of a CPU-bound benchmark ran 8.5% slower in
+every run with no warning, and four copies slowed benchmarks by 25&ndash;30%
+while the warning fired in a quarter to a half of the runs. For the method, see
+[Parallel benchmark processes](https://github.com/uhop/nano-bench/blob/main/dev-docs/parallel-processes.md).
+
 When two or more functions are measured, a `Significance:` line names the test
 (Mann-Whitney U for two functions, Kruskal-Wallis H for three or more), the
 &alpha;, and the post-hoc method and correction. If the difference is
