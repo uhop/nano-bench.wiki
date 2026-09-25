@@ -49,6 +49,8 @@ Options:
   --gc <mode>                  force a garbage collection: once after warmup, or
                                before each run (choices: "none", "once", "each",
                                default: "none")
+  --params <values>            comma-separated parameter values for a factory
+                               export (overrides its params)
   -c, --command                treat the arguments as shell commands to
                                benchmark, not a module file
   --prepare <cmd>              shell command run (untimed) before every run in
@@ -165,6 +167,9 @@ export default {
   }
 };
 ```
+
+A [parameterized file](./nano‐bench#parameterized-files), a factory export plus `params`,
+works here too: each value runs in its own process, and a `Scaling:` table closes the run.
 
 # Command mode
 

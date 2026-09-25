@@ -13,6 +13,7 @@
 - [nano-bench-view](nano‐bench‐view)
 - [nano-bench-playwright](nano‐bench‐playwright)
 - [nano-bench-puppeteer](nano‐bench‐puppeteer)
+- [nano-bench-suite](nano‐bench‐suite)
 
 **Background**
 

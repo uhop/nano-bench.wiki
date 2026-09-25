@@ -41,6 +41,8 @@ Options:
   --gc <mode>                        force a garbage collection: once before
                                      sampling, or before each sample (choices:
                                      "none", "once", "each", default: "none")
+  --params <values>                  comma-separated parameter values for a
+                                     factory export (overrides its params)
   -b, --bootstrap <bootstrap>        number of bootstrap samples (default: 1000)
   --seed <seed>                      bootstrap RNG seed (32-bit integer;
                                      default: random)
@@ -162,6 +164,37 @@ export default {
 
 `n` is set by `--iterations` or determined automatically via `--ms`.
 
+## Parameterized files
+
+To see how functions scale, export a factory that takes one value and returns the object of
+functions, and the values to run it with:
+
+```js
+export const params = [100, 1000, 10000];
+
+export default size => {
+  const data = Array.from({length: size}, (_, i) => i); // untimed setup
+  return {
+    'for loop': n => {
+      let sum = 0;
+      for (let k = 0; k < n; ++k) for (let i = 0; i < data.length; ++i) sum += data[i];
+      return sum;
+    },
+    reduce: n => {
+      let sum = 0;
+      for (let k = 0; k < n; ++k) sum += data.reduce((a, b) => a + b, 0);
+      return sum;
+    }
+  };
+};
+```
+
+The factory runs once per value, so its setup stays outside the timing. Each value runs in its
+own process as its own comparison, with every other option passed through, and a closing
+`Scaling:` table gives the median per call for every function and value. `--params 10,100`
+overrides the file's list; numbers are read as numbers and anything else as text. With
+`--json out.json`, each value writes `out-<value>.json` and records `params.param`.
+
 # Output
 
 Shows the effective options followed by the results table.
@@ -240,7 +273,8 @@ process instead:
 - With `--repeat` above 1, the significance test compares per-process medians
   (N per function), because pooling the samples would count a per-process offset
   as independent evidence. A line reports which function was fastest in each
-  round of processes.
+  round of processes, and with `--verbose` each function's per-process medians
+  follow it.
 
 The results file records `params.isolate`, `params.repeat`, and each function's
 `processSizes`, and [nano-bench-compare](nano‐bench‐compare) repeats the

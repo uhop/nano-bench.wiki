@@ -34,6 +34,8 @@ with nonparametric statistics and significance testing.
 - [nano-bench-playwright](nano‐bench‐playwright) and
   [nano-bench-puppeteer](nano‐bench‐puppeteer) &mdash; run a bench file in browsers from the
   command line and print the results.
+- [nano-bench-suite](nano‐bench‐suite) &mdash; runs several bench files, each in its own
+  process, over one or more passes, and reports how often each file's fastest function held.
 
 **Background**
 
