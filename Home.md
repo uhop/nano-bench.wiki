@@ -8,9 +8,11 @@
 [node-ci-img]: https://github.com/uhop/nano-bench/actions/workflows/tests.yml/badge.svg
 [node-ci-url]: https://github.com/uhop/nano-bench/actions/workflows/tests.yml
 
-`nano-benchmark` provides command-line utilities for micro-benchmarking code
-with nonparametric statistics and significance testing.
-[Node](https://nodejs.org), [Deno](https://deno.land/) and [Bun](https://bun.sh/) are supported.
+`nano-benchmark` provides command-line utilities for benchmarking JavaScript code &mdash; hot
+loops, ms-scale operations, whole commands, and code in browsers &mdash; with nonparametric
+statistics and significance testing.
+[Node](https://nodejs.org), [Deno](https://deno.land/), and [Bun](https://bun.sh/) are supported,
+and bench files also run in browsers.
 
 # Search
 
@@ -24,8 +26,9 @@ with nonparametric statistics and significance testing.
   showing live statistics and memory usage.
 - [nano-bench](nano‐bench) &mdash; benchmarks and compares multiple functions,
   calculating confidence intervals and statistical significance.
-- [nano-bench-io](nano‐bench‐io) &mdash; benchmarks slow (ms-scale) functions one
-  call per run &mdash; distributions and tail percentiles (p90/p99), no batching.
+- [nano-bench-io](nano‐bench‐io) &mdash; benchmarks slow (ms-scale) functions and whole
+  commands one run at a time &mdash; distributions and tail percentiles (p90/p99), no batching,
+  optionally under load.
 - [nano-bench-compare](nano‐bench‐compare) &mdash; views and compares saved
   results (JSON), recomputing significance from the raw samples &mdash; for
   before/after comparisons across runs.

@@ -5,6 +5,84 @@ Long-form release history for `nano-benchmark`. The
 cliff-notes; this page is the canonical record covering features, internal
 changes, dependency moves, and tooling work.
 
+## 1.3.0 (2026-09-26)
+
+**Browser benchmarking.** `nano-bench-view` serves a browser viewer for saved
+results: the summary, one histogram per series on a shared axis (linear,
+logarithmic, per row, or violins), the significance and effect-size matrices,
+and sections for scaling, load, settle, metrics, and clusters, all recomputed in
+the browser with the same code as `nano-bench-compare`. The same page runs bench
+files: one iframe per function, interleaved rounds, and cross-origin isolation
+for 5&ndash;20 &micro;s timers, with a warning when isolation is missing. Frames
+can load cross-site for a process of their own where the browser grants one, and
+a local file can be opened, dropped, or pasted. Results are saved as schema-v1
+JSON that `nano-bench-compare` reads. The server needs the optional peer
+`tape-six` and is a development tool only.
+
+**Browsers from the command line &mdash; `nano-bench-playwright` and
+`nano-bench-puppeteer`.** Each starts the server on `localhost`, runs the page in
+each requested browser in turn (Playwright `chromium`, `firefox`, `webkit`;
+Puppeteer `chrome`, `firefox`), and prints the tables as `nano-bench-compare`
+does. A failed launch prints the driver's whole message, and the install command
+only when the browser is missing.
+
+**Suites and parameterized files.** `nano-bench-suite` runs several bench files,
+each in its own process, over `--passes N`, and closes with each file's fastest
+function and how many passes it held with a significant difference. A bench file
+can export `params` and a factory default export: each value runs in its own
+process, and a `Scaling:` table closes the run (`--params` overrides the list).
+
+**Process isolation &mdash; `--isolate` and `--repeat`.** Both benchmarkers can
+run each function in its own process; `--repeat N` runs N processes per function
+and tests per-process medians, since measured process-to-process variation would
+otherwise count as independent evidence.
+
+**Interleaved samples by default.** `nano-bench` and `nano-bench-io` take one
+sample of every function per round, rotating which goes first, so drift over a
+run lands on every function alike. `--order sequential` keeps the old order.
+Measured before the switch: no difference in medians or spreads on a
+three-function file.
+
+**Stop on the question &mdash; `--settle <pct>`** (`nano-bench-io`). Rounds
+continue until every pair of functions shows a difference of at least pct% or
+rules one out, at two checks in a row. `--stable` now needs at least 30 runs and
+two passing checks in a row: simulated, the old rule covered the true median as
+little as 82.5% of the time.
+
+**Load &mdash; `--in-flight N` and `--rate R`** (`nano-bench-io`). A closed
+loop keeps N calls in flight; an open loop starts R calls per second and counts
+latency from the intended start, so a slow call cannot hide the queue behind it.
+Functions share the load run through rotated phases, and a `Load:` table reports
+calls, throughput, and, for an open loop, drops, service time, and start lag.
+
+**Garbage collection control &mdash; `--gc once|each`.** A forced collection
+before sampling or before every sample, outside the timed window, on Node, Bun,
+and Deno with no command-line flag.
+
+**Reading the results.** The summary shows the median's confidence interval
+next to the spread of the runs (the old `lo`&ndash;`hi` was the spread, and
+`--stable` had been stopping on it). Three or more functions get a Cliff's
+&delta; matrix under the significance matrix. `nano-bench` warns when another
+program took the CPU (thread CPU time against elapsed time, per sample) and when
+a function's distribution is multimodal. A progress bar with the time left runs
+under the live tables.
+
+**Behavior change &mdash; `-p, --parallel <n>`.** Each sample is now a round of
+n concurrent calls, and the tests use per-round medians. The value is required:
+a bare `-p` is an error, because the old single burst was the defect and would
+otherwise have changed meaning silently.
+
+**Fixes.** Command-mode metrics no longer lose a reading to a process that is
+exiting (Linux leaves `/proc/<pid>/io` readable while `status` drops its memory
+lines). `nano-bench-compare` on a single file with several functions no longer
+asks for `--pooled`.
+
+Internal: the progress bar comes from `console-toolkit` 1.5.0, whose `Updater`
+now clears shrinking frames itself; design records for browser benchmarking and
+the `--stable` simulation in `dev-docs/`; `write-bench` teaches
+`nano-bench-suite`; new wiki pages for the four new tools; retired `.windsurf/`
+files removed; dependency updates.
+
 ## 1.2.0 (2026-07-08)
 
 **A new tool: `nano-bench-io` — macro benchmarking.** Slow (ms-scale and up)
